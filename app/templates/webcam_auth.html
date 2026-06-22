@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Face Authentication – Face Auth System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f6fa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Nav ──────────────────────────────────────────────────────── */
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+    }
+    .nav-logo  { font-weight: 700; font-size: .95rem; color: #1a56db; }
+    .nav-right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+    .emp-badge { font-size: .78rem; color: #6b7280; }
+    .btn-link  { font-size: .8rem; color: #6b7280; text-decoration: underline; cursor: pointer; border: none; background: none; }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    /* ── Card ─────────────────────────────────────────────────────── */
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 620px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: #111; }
+    .card-sub   { font-size: .8rem; color: #6b7280; margin-top: 2px; }
+
+    .card-body  { padding: 20px 24px; }
+
+    /* ── Pipeline steps ───────────────────────────────────────────── */
+    .steps { display: flex; gap: 8px; margin-bottom: 18px; }
+    .step {
+      flex: 1; text-align: center; padding: 7px 4px;
+      border-radius: 6px; font-size: .73rem; font-weight: 600;
+      border: 1.5px solid #e5e7eb; color: #9ca3af; background: #fafafa;
+      transition: all .25s;
+    }
+    .step.active { border-color: #1a56db; background: #eff6ff; color: #1a56db; }
+    .step.done   { border-color: #15803d; background: #f0fdf4; color: #15803d; }
+    .step.failed { border-color: #b91c1c; background: #fef2f2; color: #b91c1c; }
+
+    /* ── Video ────────────────────────────────────────────────────── */
+    .video-wrap {
+      position: relative;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #111;
+      transition: border-color .3s;
+    }
+    .video-wrap.passive  { border-color: #1a56db; }
+    .video-wrap.active   { border-color: #d97706; }
+    .video-wrap.recog    { border-color: #7c3aed; }
+    .video-wrap.done     { border-color: #15803d; }
+    .video-wrap.failed   { border-color: #b91c1c; }
+
+    video { width: 100%; display: block; max-height: 340px; object-fit: cover; }
+
+    .overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 8px 12px;
+      background: linear-gradient(transparent, rgba(0,0,0,.72));
+      color: #fff; pointer-events: none;
+    }
+    .ov-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .07em; opacity: .8; }
+    .ov-msg   { font-weight: 600; font-size: .88rem; }
+
+    /* ── Passive progress ─────────────────────────────────────────── */
+    #passive-section { margin: 14px 0; }
+    .prog-head { display: flex; justify-content: space-between; font-size: .78rem; color: #374151; margin-bottom: 5px; }
+    .prog-track { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+    .prog-fill  { height: 100%; border-radius: 4px; width: 0%; transition: width .4s; background: #1a56db; }
+    .frame-counts { display: flex; gap: 18px; margin-top: 6px; font-size: .75rem; }
+    .fc-real  { color: #15803d; }
+    .fc-fake  { color: #b91c1c; }
+    .fc-ratio { color: #6b7280; }
+
+    /* ── Active challenge ─────────────────────────────────────────── */
+    #active-section { display: none; margin: 14px 0; }
+    .ch-banner {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ch-label { font-size: .68rem; color: #92400e; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+    .ch-name  { font-size: 1.5rem; font-weight: 800; color: #92400e; }
+    .ch-timer { font-size: 2rem; font-weight: 900; color: #d97706; min-width: 44px; text-align: right; }
+    .ch-timer.urgent { color: #b91c1c; }
+
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      padding: 4px 14px; border-radius: 20px; font-size: .75rem; font-weight: 600;
+      border: 1.5px solid #e5e7eb; color: #9ca3af; background: #fafafa; transition: all .2s;
+    }
+    .chip.active { border-color: #d97706; background: #fffbeb; color: #92400e; }
+    .chip.done   { border-color: #15803d; background: #f0fdf4; color: #15803d; }
+
+    /* ── Message ──────────────────────────────────────────────────── */
+    #msg { margin: 12px 0; font-size: .85rem; color: #374151; min-height: 20px; line-height: 1.4; }
+    #msg.err { color: #b91c1c; font-weight: 600; }
+
+    /* ── Result box ───────────────────────────────────────────────── */
+    #result-box {
+      display: none; padding: 14px 18px; border-radius: 8px;
+      font-size: 1rem; font-weight: 700; margin: 14px 0;
+    }
+    #result-box.success { background: #f0fdf4; border: 1.5px solid #86efac; color: #15803d; }
+    #result-box.failed  { background: #fef2f2; border: 1.5px solid #fca5a5; color: #b91c1c; }
+
+    /* ── Buttons ──────────────────────────────────────────────────── */
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+      padding: 9px 22px; border: 1.5px solid; border-radius: 6px;
+      font-size: .86rem; font-weight: 600; cursor: pointer; background: #fff;
+      transition: background .15s;
+    }
+    .btn:disabled { opacity: .4; cursor: default; }
+    .btn-start  { background: #1a56db; color: #fff; border-color: #1a56db; }
+    .btn-start:hover:not(:disabled)  { background: #1648c0; border-color: #1648c0; }
+    .btn-stop   { background: #fff;    color: #b91c1c; border-color: #fca5a5; }
+    .btn-stop:hover { background: #fef2f2; }
+    .btn-retry  { background: #fff; color: #d97706; border-color: #fcd34d; display: none; }
+    .btn-retry:hover { background: #fffbeb; }
+
+    /* ── Debug log ────────────────────────────────────────────────── */
+    #debug {
+      margin-top: 12px; border-top: 1px solid #f3f4f6;
+      padding-top: 6px; max-height: 68px; overflow-y: auto;
+      font-size: .68rem; color: #9ca3af; font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Face Auth System</div>
+  <div class="nav-right">
+    <span class="emp-badge" id="nav-emp"></span>
+    <button class="btn-link" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<main>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Biometric Authentication</div>
+      <div class="card-sub">Complete three stages: passive liveness → active challenges → face recognition</div>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Steps -->
+      <div class="steps">
+        <div class="step" id="step-1">1. Passive Liveness</div>
+        <div class="step" id="step-2">2. Active Challenges</div>
+        <div class="step" id="step-3">3. Face Recognition</div>
+      </div>
+
+      <!-- Video -->
+      <div class="video-wrap" id="video-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="overlay">
+          <div class="ov-label" id="ov-label">IDLE</div>
+          <div class="ov-msg"   id="ov-msg">Click Start Authentication</div>
+        </div>
+      </div>
+
+      <!-- Passive bar -->
+      <div id="passive-section">
+        <div class="prog-head">
+          <span>Liveness verification</span>
+          <span id="passive-ctr">0 / 10</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+        <div class="frame-counts">
+          <span class="fc-real">&#10003; Real: <b id="fc-real">0</b></span>
+          <span class="fc-fake">&#10005; Fake: <b id="fc-fake">0</b></span>
+          <span class="fc-ratio">Spoof ratio: <b id="fc-spoof">0%</b></span>
+        </div>
+      </div>
+
+      <!-- Active challenge -->
+      <div id="active-section">
+        <div class="ch-banner">
+          <div>
+            <div class="ch-label">Perform this action</div>
+            <div class="ch-name" id="ch-name">–</div>
+          </div>
+          <div class="ch-timer" id="ch-timer">15</div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <!-- Status -->
+      <div id="msg">Click Start Authentication to begin.</div>
+
+      <!-- Result -->
+      <div id="result-box"></div>
+
+      <!-- Buttons -->
+      <div class="btn-row">
+        <button class="btn btn-start" id="btn-start" onclick="startAuth()">&#9654; Start Authentication</button>
+        <button class="btn btn-stop"  id="btn-stop"  onclick="stopAuth()"  style="display:none">&#9632; Stop</button>
+        <button class="btn btn-retry" id="btn-retry" onclick="retryAuth()">&#8635; Try Again</button>
+      </div>
+
+      <div id="debug"></div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+</main>
+
+<canvas id="canvas" style="display:none"></canvas>
+
+<script>
+// ──────────────────────────────────────────────────────────────────
+const FRAME_MS    = 100;
+const WS_ENDPOINT = "/api/ws-auth/stream";
+
+const video     = document.getElementById("video");
+const canvas    = document.getElementById("canvas");
+const videoWrap = document.getElementById("video-wrap");
+const ovLabel   = document.getElementById("ov-label");
+const ovMsg     = document.getElementById("ov-msg");
+const step1     = document.getElementById("step-1");
+const step2     = document.getElementById("step-2");
+const step3     = document.getElementById("step-3");
+const passiveSec= document.getElementById("passive-section");
+const progFill  = document.getElementById("prog-fill");
+const passiveCtr= document.getElementById("passive-ctr");
+const activeSec = document.getElementById("active-section");
+const chNameEl  = document.getElementById("ch-name");
+const chTimerEl = document.getElementById("ch-timer");
+const chipsEl   = document.getElementById("chips");
+const msgEl     = document.getElementById("msg");
+const resultBox = document.getElementById("result-box");
+const btnStart  = document.getElementById("btn-start");
+const btnStop   = document.getElementById("btn-stop");
+const btnRetry  = document.getElementById("btn-retry");
+const debugEl   = document.getElementById("debug");
+
+let ws = null, frameTimer = null, allChallenges = [];
+
+const empId = (localStorage.getItem("employee_id") || "").trim();
+const token  = (localStorage.getItem("jwt") || localStorage.getItem("token") || "").trim();
+document.getElementById("nav-emp").textContent = empId;
+if (!token) window.location.href = "/login";
+
+// ── Log ──────────────────────────────────────────────────────────
+function log(msg) {
+  const t = new Date().toLocaleTimeString("en-GB",{hour12:false});
+  const el = document.createElement("div");
+  el.textContent = t + " " + msg;
+  debugEl.prepend(el);
+  while (debugEl.children.length > 30) debugEl.lastChild.remove();
+}
+
+// ── Camera ───────────────────────────────────────────────────────
+async function initCamera() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { width:{ideal:640}, height:{ideal:480}, facingMode:"user" }
+  });
+  video.srcObject = stream;
+  await new Promise(r => { video.onloadedmetadata = r; });
+}
+
+// ── Capture ──────────────────────────────────────────────────────
+function captureJpeg() {
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  return new Promise(r => canvas.toBlob(r, "image/jpeg", 0.82));
+}
+
+// ── Start / Stop ─────────────────────────────────────────────────
+async function startAuth() {
+  if (!empId) { setMsg("No employee ID – please log in first.", true); return; }
+  if (!token) { setMsg("No token – please log in first.", true); return; }
+
+  btnStart.disabled = true;
+  btnStop.style.display = "inline-flex";
+  btnRetry.style.display = "none";
+  resultBox.style.display = "none";
+  allChallenges = [];
+  chipsEl.innerHTML = "";
+  resetSteps();
+  setMsg("Starting camera…");
+
+  try { await initCamera(); } catch(e) {
+    setMsg("Camera error: " + e.message, true);
+    btnStart.disabled = false; btnStop.style.display = "none"; return;
+  }
+
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const url = `${proto}://${location.host}${WS_ENDPOINT}?token=${encodeURIComponent(token)}`;
+  log("Connecting…");
+
+  ws = new WebSocket(url);
+  ws.binaryType = "arraybuffer";
+
+  ws.onopen = () => { log("WS open"); ws.send(JSON.stringify({action:"init", user_id:empId})); };
+
+  ws.onmessage = e => {
+    if (typeof e.data === "string") {
+      let s; try { s = JSON.parse(e.data); } catch { return; }
+      handleState(s);
+    }
+  };
+
+  ws.onerror = () => { setMsg("Connection error.", true); stopFrames(); };
+
+  ws.onclose = e => {
+    stopFrames();
+    if (e.code === 4001) setMsg("Token expired – please log in again.", true);
+  };
+}
+
+function stopAuth() {
+  stopFrames();
+  if (ws) { ws.close(); ws = null; }
+  btnStart.disabled = false;
+  btnStop.style.display = "none";
+  btnRetry.style.display = "none";
+  setMsg("Stopped.");
+  setOverlay("IDLE","Click Start Authentication");
+  videoWrap.className = "video-wrap";
+}
+
+function retryAuth() {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({action:"restart", user_id:empId}));
+    resultBox.style.display = "none";
+    btnRetry.style.display = "none";
+    btnStop.style.display = "inline-flex";
+    resetSteps();
+    allChallenges = []; chipsEl.innerHTML = "";
+    activeSec.style.display = "none"; passiveSec.style.display = "block";
+    progFill.style.width = "0%"; passiveCtr.textContent = "0 / 10";
+    setMsg("Restarting…");
+  } else { stopAuth(); startAuth(); }
+}
+
+// ── Frame loop ───────────────────────────────────────────────────
+function startFrames() {
+  if (frameTimer) return;
+  frameTimer = setInterval(async () => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    try { const b = await captureJpeg(); ws.send(await b.arrayBuffer()); } catch {}
+  }, FRAME_MS);
+}
+function stopFrames() {
+  if (frameTimer) { clearInterval(frameTimer); frameTimer = null; }
+}
+
+// ── State machine ────────────────────────────────────────────────
+function handleState(s) {
+  log("[" + s.stage + "] " + (s.message || ""));
+  if (["PASSIVE","ACTIVE","RECOGNITION"].includes(s.stage)) startFrames();
+  setMsg(s.message || "");
+
+  switch (s.stage) {
+    case "INIT":
+    case "PASSIVE":    applyPassive(s); break;
+    case "ACTIVE":     applyActive(s);  break;
+    case "RECOGNITION":applyRecog(s);   break;
+    case "DONE":       applyDone(s);    break;
+    case "FAILED":     applyFailed(s);  break;
+  }
+}
+
+function applyPassive(s) {
+  videoWrap.className = "video-wrap passive";
+  setOverlay("PASSIVE LIVENESS","Hold still – verifying…");
+  markStep(step1,"active"); markStep(step2,""); markStep(step3,"");
+  passiveSec.style.display = "block";
+  activeSec.style.display  = "none";
+
+  if (s.passive_progress) {
+    const p = s.passive_progress;
+    const pct = Math.min(100, (p.frames / p.required) * 100);
+    progFill.style.width = pct + "%";
+    progFill.style.background = p.spoof_ratio > 0.5 ? "#b91c1c" : "#1a56db";
+    passiveCtr.textContent = p.frames + " / " + p.required;
+    document.getElementById("fc-real").textContent  = p.real  ?? "";
+    document.getElementById("fc-fake").textContent  = p.fake  ?? "";
+    document.getElementById("fc-spoof").textContent = p.spoof_ratio != null
+      ? Math.round(p.spoof_ratio * 100) + "%" : "";
+  }
+}
+
+function applyActive(s) {
+  videoWrap.className = "video-wrap active";
+  markStep(step1,"done"); markStep(step2,"active"); markStep(step3,"");
+  passiveSec.style.display = "none";
+  activeSec.style.display  = "block";
+
+  if (s.all_challenges && s.all_challenges.length) allChallenges = s.all_challenges;
+  if (s.challenge) chNameEl.textContent = s.challenge.replace(/_/g," ");
+
+  if (s.time_left != null) {
+    const t = Math.ceil(s.time_left);
+    chTimerEl.textContent = t;
+    chTimerEl.className = "ch-timer" + (t <= 5 ? " urgent" : "");
+  }
+
+  setOverlay("ACTIVE CHALLENGE", s.challenge ? s.challenge.replace(/_/g," ") : "");
+  renderChips(s.all_challenges || allChallenges, s.completed_challenges, s.challenge);
+}
+
+function applyRecog(s) {
+  videoWrap.className = "video-wrap recog";
+  markStep(step1,"done"); markStep(step2,"done"); markStep(step3,"active");
+  passiveSec.style.display = "none";
+  activeSec.style.display  = "none";
+  setOverlay("FACE RECOGNITION","Scanning your face…");
+}
+
+function applyDone(s) {
+  stopFrames();
+  if (ws) { try { ws.close(); } catch {} ws = null; }
+  videoWrap.className = "video-wrap done";
+  markStep(step1,"done"); markStep(step2,"done"); markStep(step3,"done");
+  passiveSec.style.display = "none"; activeSec.style.display = "none";
+  setOverlay("AUTHENTICATED","&#10003; Identity verified");
+  btnStop.style.display = "none"; btnStart.disabled = false;
+  resultBox.className = "result-box success";
+  resultBox.innerHTML = "&#10003; Authentication successful. Welcome, " + empId + "!";
+  resultBox.style.display = "block";
+  setMsg("Redirecting in 2 seconds…");
+  // Employees go to their own page, admins to admin dashboard
+  const role = localStorage.getItem("role") || "employee";
+  setTimeout(() => { window.location.href = role === "admin" ? "/admin" : "/enroll"; }, 2000);
+}
+
+function applyFailed(s) {
+  stopFrames();
+  videoWrap.className = "video-wrap failed";
+  setOverlay("FAILED","&#10005; " + (s.message || "Authentication failed"));
+  btnStop.style.display = "none"; btnStart.disabled = false;
+  btnRetry.style.display = "inline-flex";
+  resultBox.className = "result-box failed";
+  resultBox.textContent = "&#10005; " + (s.message || "Authentication failed. Please try again.");
+  resultBox.style.display = "block";
+}
+
+function renderChips(all, completed, current) {
+  if (!all || !all.length) return;
+  chipsEl.innerHTML = all.map(c => {
+    let cls = (completed||[]).includes(c) ? "done" : c === current ? "active" : "";
+    return `<div class="chip ${cls}">${c.replace(/_/g," ")}</div>`;
+  }).join("");
+}
+
+function setMsg(text, isErr=false) {
+  msgEl.textContent = text; msgEl.className = isErr ? "err" : "";
+}
+function setOverlay(lbl, msg) {
+  ovLabel.textContent = lbl; ovMsg.innerHTML = msg;
+}
+function markStep(el, cls) { el.className = "step" + (cls ? " "+cls : ""); }
+function resetSteps() { [step1,step2,step3].forEach(s => s.className="step"); }
+
+function logout() {
+  const sid = localStorage.getItem("session_id");
+  const tok = localStorage.getItem("jwt") || "";
+  if (sid && tok) {
+    fetch(`/api/user/logout?session_id=${sid}`, {
+      method:"POST", headers:{"Authorization":"Bearer "+tok}
+    }).catch(()=>{});
+  }
+  localStorage.clear();
+  window.location.href = "/login";
+}
+</script>
+
+</body>
+</html>

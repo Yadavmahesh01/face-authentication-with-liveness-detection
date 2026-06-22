@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+websockets
+sqlalchemy
+pydantic
+pydantic-settings
+python-jose
+passlib[bcrypt]
+python-multipart
+python-dotenv

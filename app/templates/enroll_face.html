@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Face Enrollment – Face Auth System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f6fa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+    }
+    .nav-logo { font-weight: 700; font-size: .95rem; color: #1a56db; }
+    .nav-right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+    .emp-badge { font-size: .78rem; color: #6b7280; }
+    .btn-link { font-size: .8rem; color: #6b7280; text-decoration: underline; cursor: pointer; border: none; background: none; }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 36px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 580px;
+      padding: 32px 28px;
+    }
+
+    .card-title  { font-size: 1.05rem; font-weight: 700; color: #111; margin-bottom: 4px; }
+    .card-sub    { font-size: .82rem; color: #6b7280; margin-bottom: 24px; }
+
+    .steps-bar {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+    }
+    .step-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: #e5e7eb;
+      z-index: 0;
+    }
+    .step-item.done::after  { background: #15803d; }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #f3f4f6;
+      border: 2px solid #e5e7eb;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; font-weight: 700; color: #6b7280;
+      z-index: 1;
+      transition: all .3s;
+    }
+    .step-item.active .step-dot { background: #1a56db; border-color: #1a56db; color: #fff; }
+    .step-item.done   .step-dot { background: #15803d; border-color: #15803d; color: #fff; }
+    .step-lbl { font-size: .7rem; color: #6b7280; margin-top: 5px; text-align: center; }
+    .step-item.active .step-lbl { color: #1a56db; font-weight: 600; }
+    .step-item.done   .step-lbl { color: #15803d; }
+
+    .video-box {
+      position: relative;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 18px;
+    }
+    video { width: 100%; display: block; max-height: 320px; object-fit: cover; }
+
+    .guide-text {
+      font-size: .85rem; color: #374151;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn-primary {
+      flex: 1;
+      padding: 10px;
+      background: #1a56db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-primary:hover { background: #1648c0; }
+    .btn-primary:disabled { background: #9ca3af; cursor: default; }
+
+    .status {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: .85rem;
+      display: none;
+    }
+    .status.success { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+    .status.error   { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Face Auth System</div>
+  <div class="nav-right">
+    <span class="emp-badge" id="nav-emp"></span>
+    <button class="btn-link" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<main>
+  <div class="card">
+    <div class="card-title">Face Enrollment</div>
+    <div class="card-sub">Register your face for biometric authentication.</div>
+
+    <div class="steps-bar">
+      <div class="step-item done" id="s1">
+        <div class="step-dot">&#10003;</div>
+        <div class="step-lbl">Login</div>
+      </div>
+      <div class="step-item active" id="s2">
+        <div class="step-dot">2</div>
+        <div class="step-lbl">Enroll Face</div>
+      </div>
+      <div class="step-item" id="s3">
+        <div class="step-dot">3</div>
+        <div class="step-lbl">Authenticate</div>
+      </div>
+    </div>
+
+    <div class="guide-text">
+      Position your face clearly in the frame, ensure good lighting, and look directly at the camera. Click <strong>Capture &amp; Register</strong> when ready.
+    </div>
+
+    <div class="video-box">
+      <video id="video" autoplay playsinline muted></video>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-register" onclick="registerFace()">
+        Capture &amp; Register Face
+      </button>
+    </div>
+
+    <div class="status" id="status-box"></div>
+  </div>
+</main>
+
+<canvas id="canvas" style="display:none"></canvas>
+
+<script>
+const empId = localStorage.getItem("employee_id") || "";
+const token  = localStorage.getItem("jwt") || "";
+
+document.getElementById("nav-emp").textContent = empId;
+
+if (!token) window.location.href = "/login";
+
+const video = document.getElementById("video");
+
+navigator.mediaDevices
+  .getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" } })
+  .then(stream => { video.srcObject = stream; })
+  .catch(e => { showStatus("Camera error: " + e.message, true); });
+
+async function registerFace() {
+  const btn = document.getElementById("btn-register");
+  btn.disabled = true;
+  btn.textContent = "Registering…";
+
+  const canvas = document.getElementById("canvas");
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.9));
+  const form = new FormData();
+  form.append("image", blob, "face.jpg");
+
+  try {
+    const res = await fetch(`/api/recognition/register?user_id=${encodeURIComponent(empId)}`, {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token },
+      body: form,
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      showStatus("Face registered successfully! Redirecting to authentication…", false);
+      document.getElementById("s2").classList.remove("active");
+      document.getElementById("s2").classList.add("done");
+      document.getElementById("s3").classList.add("active");
+      setTimeout(() => { window.location.href = "/webcam-auth"; }, 1800);
+    } else {
+      showStatus(data.message || "Registration failed. Please try again.", true);
+      btn.disabled = false;
+      btn.textContent = "Capture & Register Face";
+    }
+  } catch (e) {
+    showStatus("Network error: " + e.message, true);
+    btn.disabled = false;
+    btn.textContent = "Capture & Register Face";
+  }
+}
+
+function showStatus(msg, isErr) {
+  const el = document.getElementById("status-box");
+  el.textContent = msg;
+  el.className   = "status " + (isErr ? "error" : "success");
+  el.style.display = "block";
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "/login";
+}
+</script>
+
+</body>
+</html>

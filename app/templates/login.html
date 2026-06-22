@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – Face Auth System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f6fa;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-wrap {
+      background: #fff;
+      border: 1px solid #e1e4e8;
+      border-radius: 8px;
+      width: 360px;
+      padding: 40px 36px 32px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: #1a56db;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 20px;
+    }
+    .logo-text { font-size: 1rem; font-weight: 700; color: #111; }
+    .logo-sub  { font-size: .75rem; color: #6b7280; }
+
+    h2 { font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 6px; }
+    .sub { font-size: .82rem; color: #6b7280; margin-bottom: 24px; }
+
+    label { display: block; font-size: .82rem; font-weight: 600; color: #374151; margin-bottom: 5px; }
+
+    input[type=text], input[type=password] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: .9rem;
+      color: #111;
+      background: #fff;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: #1a56db; }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      background: #1a56db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: .92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn:hover { background: #1648c0; }
+    .btn:disabled { background: #9ca3af; cursor: default; }
+
+    .error-msg {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .82rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: .75rem;
+      color: #9ca3af;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="logo">
+    <div class="logo-icon">FA</div>
+    <div>
+      <div class="logo-text">Face Auth System</div>
+      <div class="logo-sub">Secure Biometric Access</div>
+    </div>
+  </div>
+
+  <h2>Sign In</h2>
+  <p class="sub">Enter your employee credentials to continue.</p>
+
+  <div class="error-msg" id="err"></div>
+
+  <label for="employee_id">Employee ID</label>
+  <input type="text" id="employee_id" placeholder="e.g. EMP001" autocomplete="username"/>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" placeholder="Password" autocomplete="current-password"
+         onkeydown="if(event.key==='Enter') login()"/>
+
+  <button class="btn" id="btn-login" onclick="login()">Sign In</button>
+
+  <div class="footer-note">Contact your administrator if you cannot log in.</div>
+</div>
+
+<script>
+async function login() {
+  const btn = document.getElementById("btn-login");
+  const errEl = document.getElementById("err");
+  const emp = document.getElementById("employee_id").value.trim();
+  const pwd = document.getElementById("password").value;
+
+  errEl.style.display = "none";
+
+  if (!emp || !pwd) {
+    errEl.textContent = "Please enter your Employee ID and password.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Signing in…";
+
+  try {
+    const res  = await fetch(`/api/user/login?employee_id=${encodeURIComponent(emp)}&password=${encodeURIComponent(pwd)}`, { method: "POST" });
+    const data = await res.json();
+
+    if (data.success) {
+      localStorage.setItem("jwt", data.token);
+      localStorage.setItem("employee_id", emp);
+      localStorage.setItem("session_id", data.session_id);
+      localStorage.setItem("role", data.role || "employee");
+      window.location.href = data.redirect || (data.role === "admin" ? "/admin" : "/webcam-auth");
+    } else {
+      errEl.textContent = data.message || "Login failed.";
+      errEl.style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "Sign In";
+    }
+  } catch (e) {
+    errEl.textContent = "Connection error. Please try again.";
+    errEl.style.display = "block";
+    btn.disabled = false;
+    btn.textContent = "Sign In";
+  }
+}
+</script>
+
+</body>
+</html>

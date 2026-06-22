@@ -1,0 +1,84 @@
+2026-06-09 21:54:37,362 - app.main - INFO - Application started successfully
+2026-06-09 21:54:48,862 - app.main - INFO - Application started successfully
+2026-06-09 21:55:01,439 - app.main - INFO - Application started successfully
+2026-06-10 13:21:44,403 - app.main - INFO - Application started successfully
+2026-06-10 13:22:24,869 - app.main - INFO - Application started successfully
+2026-06-10 13:25:26,500 - app.main - INFO - Application started successfully
+2026-06-10 15:30:51,422 - app.main - INFO - Application started successfully
+2026-06-10 15:36:42,816 - app.main - INFO - Application started successfully
+2026-06-10 17:18:46,948 - app.main - INFO - Application started successfully
+2026-06-10 17:41:59,345 - app.main - INFO - Application started successfully
+2026-06-10 17:55:08,985 - app.main - INFO - Application started successfully
+2026-06-11 10:19:38,146 - app.main - INFO - Application started successfully
+2026-06-11 10:42:55,198 - app.main - INFO - Application started successfully
+2026-06-11 10:54:11,828 - app.main - INFO - Application started successfully
+2026-06-11 11:45:11,774 - app.main - INFO - Application started successfully
+2026-06-11 11:47:55,252 - app.main - INFO - Application started successfully
+2026-06-11 11:50:00,508 - app.main - INFO - Application started successfully
+2026-06-11 12:16:17,259 - app.main - INFO - Application started successfully
+2026-06-11 12:18:09,288 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 12:18:09,771 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-11 12:18:09,785 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 12:18:10,144 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-11 12:24:04,866 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 12:24:05,184 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-11 12:24:05,205 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 12:24:05,607 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-11 12:34:11,448 - app.main - INFO - Application started successfully
+2026-06-11 12:35:11,092 - app.main - INFO - Application started successfully
+2026-06-11 12:35:20,124 - app.main - INFO - Application started successfully
+2026-06-11 12:36:22,721 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 12:36:22,983 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-11 13:47:36,385 - app.main - INFO - Application started successfully
+2026-06-11 14:35:10,165 - app.main - INFO - Application started successfully
+2026-06-11 15:49:27,362 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 15:49:27,657 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-11 15:50:54,217 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 15:50:54,478 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-11 15:50:54,484 - app.pipeline.authentication_pipeline - INFO - Active liveness passed
+2026-06-11 15:50:58,082 - app.pipeline.authentication_pipeline - INFO - Authentication successful
+2026-06-11 17:12:43,022 - app.main - INFO - Application started successfully
+2026-06-11 18:06:26,101 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 18:06:26,668 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-11 18:06:26,670 - app.pipeline.authentication_pipeline - INFO - Active liveness passed
+2026-06-11 18:06:27,605 - app.pipeline.authentication_pipeline - WARNING - Recognition failed
+2026-06-11 18:06:55,105 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 18:06:55,372 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-11 18:06:55,372 - app.pipeline.authentication_pipeline - INFO - Active liveness passed
+2026-06-11 18:06:59,056 - app.pipeline.authentication_pipeline - INFO - Recognition passed
+2026-06-11 18:06:59,056 - app.pipeline.authentication_pipeline - INFO - Authentication successful
+2026-06-11 20:31:25,752 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 20:31:26,073 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-11 20:37:43,545 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-11 20:37:43,827 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-11 20:37:43,849 - app.pipeline.authentication_pipeline - INFO - Active liveness passed
+2026-06-11 20:37:47,515 - app.pipeline.authentication_pipeline - INFO - Recognition passed
+2026-06-11 20:37:47,515 - app.pipeline.authentication_pipeline - INFO - Authentication successful
+2026-06-12 08:23:25,434 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-12 08:23:26,097 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-12 08:26:10,965 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-12 08:26:11,319 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-12 08:29:33,933 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-12 08:29:34,183 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-12 08:29:34,190 - app.pipeline.authentication_pipeline - INFO - Active liveness passed
+2026-06-12 08:29:37,794 - app.pipeline.authentication_pipeline - INFO - Recognition passed
+2026-06-12 08:29:37,794 - app.pipeline.authentication_pipeline - INFO - Authentication successful
+2026-06-12 09:55:21,970 - app.main - INFO - Application started successfully
+2026-06-12 09:57:08,299 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-12 09:57:08,616 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-12 09:57:08,618 - app.pipeline.authentication_pipeline - INFO - Active liveness passed
+2026-06-12 09:57:12,172 - app.pipeline.authentication_pipeline - INFO - Recognition passed
+2026-06-12 09:57:12,172 - app.pipeline.authentication_pipeline - INFO - Authentication successful
+2026-06-12 10:23:45,346 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-12 10:23:45,799 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-12 10:23:45,799 - app.pipeline.authentication_pipeline - WARNING - Active liveness failed
+2026-06-12 10:27:30,870 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-12 10:27:31,385 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-12 12:56:28,085 - app.main - INFO - Application started successfully
+2026-06-21 22:16:44,115 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-21 22:16:44,131 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-21 22:16:56,092 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-21 22:16:56,109 - app.pipeline.authentication_pipeline - WARNING - Passive liveness failed
+2026-06-22 09:25:09,225 - app.pipeline.authentication_pipeline - INFO - Pipeline started
+2026-06-22 09:25:10,162 - app.pipeline.authentication_pipeline - INFO - Passive liveness passed
+2026-06-22 09:25:10,162 - app.pipeline.authentication_pipeline - WARNING - Active liveness failed
