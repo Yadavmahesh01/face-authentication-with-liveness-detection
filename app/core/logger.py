@@ -1,9 +1,16 @@
 import logging 
 import os
+from app.core.config import settings
 
-LOG_DIR = "storage/logs"
+log_path = settings.LOG_PATH
+if os.path.isabs(log_path):
+    abs_log_path = log_path
+else:
+    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    abs_log_path = os.path.abspath(os.path.join(project_root, log_path))
 
-os.makedirs(LOG_DIR, exist_ok=True)
+log_dir = os.path.dirname(abs_log_path)
+os.makedirs(log_dir, exist_ok=True)
 
 def get_logger(name: str):
     logger = logging.getLogger(name)
@@ -11,7 +18,7 @@ def get_logger(name: str):
 
     if not logger.handlers:
         file_handler = logging.FileHandler(
-            f"{LOG_DIR}/app.log"
+            abs_log_path
         )
 
         formatter = logging.Formatter(

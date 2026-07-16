@@ -3,6 +3,7 @@ from app.pipeline.context import PipelineContext
 import cv2
 import numpy as np
 from pathlib import Path
+from app.core.config import settings
 
 class PassiveStage(BaseStage):
     def __init__(self, face_engine, passive_detector):
@@ -84,7 +85,7 @@ class ActiveStage(BaseStage):
 class RecognitionStage(BaseStage):
     def __init__(self, recognition_pipeline):
         self.recognition_pipeline = recognition_pipeline
-        self.embeddings_dir = Path("storage/embeddings/faces")
+        self.embeddings_dir = Path(settings.EMBEDDINGS_DIR)
 
     def execute(self, context: PipelineContext) -> bool:
         if not context.face_data:

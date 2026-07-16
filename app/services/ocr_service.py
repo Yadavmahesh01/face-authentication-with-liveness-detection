@@ -4,6 +4,8 @@ import uuid
 import easyocr
 from pdf2image import convert_from_path
 
+from app.core.config import settings
+
 
 class OCRService:
 
@@ -15,7 +17,7 @@ class OCRService:
         )
 
         self.temp_dir = Path(
-            "storage/temp"
+            settings.TEMP_DIR
         )
 
         self.temp_dir.mkdir(

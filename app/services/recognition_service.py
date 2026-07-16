@@ -5,6 +5,7 @@ import cv2
 import numpy as np
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.cv.engine.face_analysis_engine import FaceAnalysisEngine
 from app.cv.recognition.recognition_pipeline import RecognitionPipeline
 from app.repositories.user_repository import UserRepository
@@ -22,7 +23,7 @@ class RecognitionService:
         self.face_engine = None
         self.pipeline = None
 
-        self.faces_dir = Path("storage/faces")
+        self.faces_dir = Path(settings.FACES_DIR)
 
         self.faces_dir.mkdir(
 

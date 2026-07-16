@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Optional
 
 from sqlalchemy.orm import Session
+from app.core.config import settings
 
 from app.core.security import (
     create_access_token,
@@ -337,7 +338,7 @@ class AuthService:
         """
 
         with open(
-            "storage/logs/auth.log",
+            settings.LOG_PATH,
             "a",
             encoding="utf-8",
         ) as file:

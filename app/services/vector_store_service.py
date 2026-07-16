@@ -4,13 +4,15 @@ import pickle
 import faiss
 import numpy as np
 
+from app.core.config import settings
+
 
 class VectorStoreService:
 
     def __init__(self):
 
         self.base_path = Path(
-            "storage/vectors/faiss"
+            settings.VECTOR_STORE_DIR
         )
 
         self.base_path.mkdir(

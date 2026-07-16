@@ -260,9 +260,11 @@ class UserRepository:
         # Rename face image if exists
         import os
         from pathlib import Path
-        pending_path = Path(f"storage/faces/pending_{app.id}.jpg")
+        from app.core.config import settings
+        faces_dir = Path(settings.FACES_DIR)
+        pending_path = faces_dir / f"pending_{app.id}.jpg"
         if pending_path.exists():
-            dest_path = Path(f"storage/faces/{customer_id}.jpg")
+            dest_path = faces_dir / f"{customer_id}.jpg"
             dest_path.parent.mkdir(parents=True, exist_ok=True)
             try:
                 if dest_path.exists():

@@ -156,6 +156,7 @@ async def register(
     from typing import Optional
     import random
     from pathlib import Path
+    from app.core.config import settings
     
     repo = UserRepository(db)
 
@@ -232,7 +233,7 @@ async def register(
     app_record = repo.create_application(application_data, face_embedding=face_embedding)
 
     # Save raw photo temporarily
-    pending_dir = Path("storage/faces")
+    pending_dir = Path(settings.FACES_DIR)
     pending_dir.mkdir(parents=True, exist_ok=True)
     try:
         with open(pending_dir / f"pending_{app_record.id}.jpg", "wb") as f:

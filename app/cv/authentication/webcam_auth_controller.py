@@ -3,6 +3,7 @@ import cv2
 import numpy as np
 
 from pathlib import Path
+from app.core.config import settings
 
 from app.cv.camera.camera_manager import CameraManager
 
@@ -616,7 +617,7 @@ class WebcamAuthController:
      embeddings = []
 
      faces_dir = Path(
-        "storage/embeddings/faces"
+        settings.EMBEDDINGS_DIR
     )
 
      old_path = (

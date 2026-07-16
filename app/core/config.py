@@ -23,7 +23,25 @@ class Settings(BaseSettings):
 
     STATEMENTS_DIR: str = "storage/statements/original_pdf"
 
+    TEMP_DIR: str = "storage/temp"
+
+    VECTOR_STORE_DIR: str = "storage/vectors/faiss"
+
+    EMBEDDINGS_DIR: str = "storage/embeddings/faces"
+
     MAX_UPLOAD_MB: int = 10
+
+    def __init__(self, **values):
+        super().__init__(**values)
+        import os
+        if "VERCEL" in os.environ:
+            self.DATABASE_URL = "sqlite:////tmp/storage/database/app.db"
+            self.LOG_PATH = "/tmp/storage/logs/auth.log"
+            self.FACES_DIR = "/tmp/storage/faces"
+            self.STATEMENTS_DIR = "/tmp/storage/statements/original_pdf"
+            self.TEMP_DIR = "/tmp/storage/temp"
+            self.VECTOR_STORE_DIR = "/tmp/storage/vectors/faiss"
+            self.EMBEDDINGS_DIR = "/tmp/storage/embeddings/faces"
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -32,3 +50,4 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+

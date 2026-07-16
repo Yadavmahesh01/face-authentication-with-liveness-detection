@@ -11,8 +11,11 @@ if db_url.startswith("sqlite:///"):
     path_part = db_url[len("sqlite:///"):]
     if path_part.startswith("./"):
         path_part = path_part[2:]
-    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    abs_path = os.path.abspath(os.path.join(project_root, path_part))
+    if os.path.isabs(path_part):
+        abs_path = path_part
+    else:
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        abs_path = os.path.abspath(os.path.join(project_root, path_part))
     os.makedirs(os.path.dirname(abs_path), exist_ok=True)
     db_url = f"sqlite:///{abs_path}"
 
