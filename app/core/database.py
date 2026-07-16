@@ -4,8 +4,29 @@ from sqlalchemy.orm import declarative_base
 
 from app.core.config import settings
 
-engine = create_engine(settings.DATABASE_URL,
-                       connect_args={"check_same_thread": False})
+import os
+
+db_url = settings.DATABASE_URL
+if db_url.startswith("sqlite:///"):
+    path_part = db_url[len("sqlite:///"):]
+    if path_part.startswith("./"):
+        path_part = path_part[2:]
+    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    abs_path = os.path.abspath(os.path.join(project_root, path_part))
+    os.makedirs(os.path.dirname(abs_path), exist_ok=True)
+    db_url = f"sqlite:///{abs_path}"
+
+connect_args = (
+    {"check_same_thread": False}
+    if db_url.startswith("sqlite")
+    else {}
+)
+
+engine = create_engine(
+    db_url,
+    connect_args=connect_args,
+    pool_pre_ping=True,
+)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

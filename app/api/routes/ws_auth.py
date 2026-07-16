@@ -45,10 +45,10 @@ router = APIRouter()
 # -----------------------------------------------------------------------
 # Service singleton – models loaded once on first request
 # -----------------------------------------------------------------------
-_service: Optional[WsAuthService] = None
+_service = None
 
 
-def _get_service() -> WsAuthService:
+def _get_service():
     global _service
     if _service is None:
         _service = WsAuthService()
@@ -80,6 +80,8 @@ async def ws_auth_stream(
     if payload is None:
         await websocket.close(code=4001, reason="Invalid or expired token")
         return
+
+    employee_id = payload.get("sub")  
 
     await websocket.accept()
     logger.info("WS connected from %s", websocket.client)
@@ -118,16 +120,22 @@ async def ws_auth_stream(
                 action = cmd.get("action", "")
 
                 if action == "init":
-                    uid = (cmd.get("user_id") or "").strip()
-                    if not uid:
-                        await websocket.send_json({"error": "user_id required"})
-                        continue
-                    session.user_id = uid
-                    logger.info("WS session %s → user %s", session.session_id, uid)
-                    await websocket.send_json({
-                        "stage":               "PASSIVE",
+
+                  session.user_id = employee_id
+                  session.stage = "PASSIVE"
+
+                  logger.info(
+
+                  "WS session %s → user %s",
+
+                  session.session_id,
+
+                  employee_id
+)
+                  await websocket.send_json({
+                        "stage":               session.stage,
                         "session_id":          session.session_id,
-                        "message":             f"Session started for {uid}. Checking liveness…",
+                        "message":             f"Session started for {employee_id}. Hold still for passive liveness...",
                         "challenge":           None,
                         "all_challenges":      [],
                         "completed_challenges": [],
@@ -140,16 +148,17 @@ async def ws_auth_stream(
                     })
 
                 elif action == "restart":
-                    old_uid = session.user_id
+                    
                     ws_session_store.remove(session.session_id)
                     session = ws_session_store.create()
-                    session.user_id = cmd.get("user_id") or old_uid
+                    session.user_id = employee_id
+                    session.stage = "PASSIVE"
                     logger.info(
                         "WS session restarted → %s (user=%s)",
                         session.session_id, session.user_id
                     )
                     await websocket.send_json({
-                        "stage":      "PASSIVE",
+                        "stage":      session.stage,
                         "session_id": session.session_id,
                         "message":    "Session restarted.",
                     })
@@ -170,7 +179,7 @@ async def ws_auth_stream(
                 if session.stage in ("DONE", "FAILED"):
                     await websocket.send_json({
                         "stage":               session.stage,
-                        "message":             "Session already complete",
+                        "message":             "Session already complete. Perform final recognition to access dashboard." if session.stage == "DONE" else "Authentication failed. Please try again.",
                         "success":             session.stage == "DONE",
                         "challenge":           None,
                         "all_challenges":      session.challenges,
@@ -178,6 +187,7 @@ async def ws_auth_stream(
                         "time_left":           None,
                         "passive_progress":    None,
                         "user_id":             session.user_id,
+                        "next_step":           "/dashboard" if session.stage == "DONE" else None,
                     })
                     continue
 

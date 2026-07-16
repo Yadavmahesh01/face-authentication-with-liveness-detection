@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Banking Dashboard & Chatbot</title>
+    <!-- Google Fonts & Lucide Icons CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --accent-primary: linear-gradient(135deg, #3b82f6, #6366f1);
+            --accent-secondary: linear-gradient(135deg, #10b981, #059669);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent-glow: 0 4px 12px rgba(99, 102, 241, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #ffffff;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Glass Nav Bar */
+        nav {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            background: var(--accent-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-main);
+            transform: translateY(-1px);
+        }
+
+        .user-badge {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #3b82f6;
+        }
+
+        .btn-signout {
+            background: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-signout:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Card System */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: box-shadow 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card:hover {
+            border-color: #a5b4fc;
+            box-shadow: var(--accent-glow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            background: #eef2ff;
+            color: #6366f1;
+            padding: 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .card p.desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        /* Drag and Drop Upload Area */
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s, background-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: #f8f9fa;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #6366f1;
+            background: #eef2ff;
+        }
+
+        .upload-zone p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .upload-zone span.highlight {
+            color: #3b82f6;
+            font-weight: 500;
+        }
+
+        .file-selected-box {
+            display: none;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .file-selected-box .file-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-selected-box .btn-remove-file {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Step-by-Step Loader */
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .step-item.active {
+            color: #3b82f6;
+            font-weight: 500;
+        }
+
+        .step-item.completed {
+            color: #10b981;
+        }
+
+        .step-indicator {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .step-item.active .step-indicator {
+            border-color: #3b82f6;
+            background: #dbeafe;
+        }
+
+        .step-item.completed .step-indicator {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
+
+        .step-spinner {
+            width: 8px;
+            height: 8px;
+            border: 2px solid transparent;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Uploaded Statements List */
+        .statements-wrapper {
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .statement-card {
+            background: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .statement-card:hover {
+            background: #f1f5f9;
+            transform: scale(1.01);
+        }
+
+        .stmt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .stmt-bank {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stmt-period {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: #ffffff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stmt-balances {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+        }
+
+        .balance-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-bottom: 2px;
+        }
+
+        .balance-val {
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .balance-val.positive {
+            color: #10b981;
+        }
+
+        .stmt-footer {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            border-top: 1px solid #e2e8f0;
+            padding-top: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Chatbot Column styling */
+        .chat-card {
+            display: flex;
+            flex-direction: column;
+            height: 700px;
+        }
+
+        .chat-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: #10b981;
+            background: #d1fae5;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .chat-msg.ai {
+            align-self: flex-start;
+        }
+
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chat-msg.user .chat-avatar {
+            background: #dbeafe;
+            color: #3b82f6;
+            border: 1px solid #93c5fd;
+        }
+
+        .chat-msg.ai .chat-avatar {
+            background: #eef2ff;
+            color: #6366f1;
+            border: 1px solid #c7d2fe;
+        }
+
+        .chat-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            position: relative;
+        }
+
+        .chat-msg.user .chat-bubble {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
+        }
+
+        .chat-msg.ai .chat-bubble {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border-top-left-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Sources formatting */
+        .sources-section {
+            margin-top: 8px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 6px;
+        }
+
+        .sources-btn {
+            font-size: 0.72rem;
+            color: #3b82f6;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 0;
+            font-weight: 500;
+        }
+
+        .sources-btn:hover {
+            text-decoration: underline;
+        }
+
+        .sources-content {
+            display: none;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        /* Typing indicator */
+        .typing-bubble {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 20px;
+            background: #f1f5f9;
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            align-self: flex-start;
+            border: 1px solid #e2e8f0;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Quick-start Tags/Chips */
+        .quick-chips-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .quick-chip {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-chip:hover {
+            color: var(--text-main);
+            background: #eef2ff;
+            border-color: #c7d2fe;
+            transform: translateY(-1px);
+        }
+
+        /* Chat input styling */
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            background: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 6px 10px;
+        }
+
+        .chat-input-wrapper:focus-within {
+            border-color: #a5b4fc;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.05);
+        }
+
+        .chat-input-wrapper input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 0.88rem;
+            outline: none;
+            font-family: inherit;
+            padding: 8px 6px;
+        }
+
+        .chat-input-wrapper input::placeholder {
+            color: #64748b;
+        }
+
+        .chat-send-btn {
+            background: var(--accent-primary);
+            border: none;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            opacity: 0.95;
+        }
+
+        .chat-send-btn:disabled {
+            background: #e2e8f0;
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Empty states */
+        .empty-history-text {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+            margin: auto;
+            max-width: 250px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .empty-history-text i {
+            color: #6366f1;
+            opacity: 0.5;
+        }
+
+        /* Keyframes */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <nav>
+        <div class="nav-logo">
+            <i data-lucide="shield-check" style="margin-right: 2px;"></i>
+            <span>Secure Financial Bank</span>
+        </div>
+        
+        <div class="nav-links">
+            
+            <div class="user-badge" id="userBadge">
+                <i data-lucide="user" style="width: 14px; height: 14px;"></i>
+                <span id="userBadgeText">Loading...</span>
+            </div>
+            <button class="btn-signout" onclick="logout()">
+                Sign Out
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Grid -->
+    <div class="container">
+        
+        <!-- Left Column: Upload and File History -->
+        <div class="left-col">
+            
+            <!-- Upload Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i data-lucide="upload-cloud"></i>
+                    </div>
+                    <h3>Upload Bank Statement</h3>
+                </div>
+                <p class="desc">
+                    Upload your bank statement in PDF format. Our AI system will extract text, parse transactions, and load them into a secure local vector store.
+                </p>
+                
+                <form id="uploadForm">
+                    <div class="upload-zone" id="dropZone" onclick="document.getElementById('pdf').click()">
+                        <i data-lucide="file-text" style="width: 40px; height: 40px; color: #475569;"></i>
+                        <p>Drag and drop your PDF here, or <span class="highlight">browse</span></p>
+                        <p style="font-size: 0.75rem;">Supported format: .pdf (Max size 10MB)</p>
+                        <input id="pdf" type="file" accept=".pdf" style="display: none;">
+                    </div>
+
+                    <div class="file-selected-box" id="fileSelectedBox">
+                        <div class="file-info">
+                            <i data-lucide="file" style="color: #6366f1; width: 16px; height: 16px;"></i>
+                            <span id="fileNameDisplay">statement.pdf</span>
+                        </div>
+                        <button type="button" class="btn-remove-file" id="btnRemoveFile">
+                            <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="btnUpload" disabled>
+                        <i data-lucide="upload" style="width: 16px; height: 16px;"></i>
+                        Upload and Index
+                    </button>
+                </form>
+
+                <!-- Processing Step-by-Step Loader -->
+                <div class="progress-container" id="progressContainer">
+                    <div class="step-item" id="step1">
+                        <div class="step-indicator" id="ind1">1</div>
+                        <span>Uploading statement PDF...</span>
+                    </div>
+                    <div class="step-item" id="step2">
+                        <div class="step-indicator" id="ind2">2</div>
+                        <span>Extracting text content...</span>
+                    </div>
+                    <div class="step-item" id="step3">
+                        <div class="step-indicator" id="ind3">3</div>
+                        <span>Structuring transactions via AI...</span>
+                    </div>
+                    <div class="step-item" id="step4">
+                        <div class="step-indicator" id="ind4">4</div>
+                        <span>Chunking and indexing vector db...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statement History Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i data-lucide="history"></i>
+                    </div>
+                    <h3>Uploaded Statements</h3>
+                </div>
+                <div class="statements-wrapper" id="statementList">
+                    <!-- Statements loaded dynamically -->
+                    <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 20px;">
+                        Loading your statements...
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Right Column: AI Chatbot -->
+        <div class="card chat-card">
+            <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 16px;">
+                <div class="chat-header-info">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="card-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+                            <i data-lucide="message-square"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 2px;">AI Banking Assistant</h3>
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">RAG-powered contextual transaction search</p>
+                        </div>
+                    </div>
+                    <div class="chat-status">
+                        <div class="status-dot"></div>
+                        <span>Online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Messages Log -->
+            <div class="chat-history" id="chatAnswer">
+                <div class="empty-history-text" id="emptyChatText">
+                    <i data-lucide="bot" style="width: 48px; height: 48px; stroke-width: 1.5;"></i>
+                    <span>Hello! Upload your bank statements and ask me any questions about your balances or transaction details.</span>
+                </div>
+            </div>
+
+            <!-- Quick Action Chips -->
+            <div class="quick-chips-wrapper" id="quickChips" style="display: none;">
+                <div class="quick-chip" onclick="submitQuickQuestion('What is my closing balance?')">Closing balance?</div>
+                <div class="quick-chip" onclick="submitQuickQuestion('Show me my latest transactions')">Latest transactions</div>
+                <div class="quick-chip" onclick="submitQuickQuestion('What was my highest debit?')">Highest debit</div>
+                <div class="quick-chip" onclick="submitQuickQuestion('Show all deposits')">All deposits</div>
+            </div>
+
+            <!-- Input Controls -->
+            <div class="chat-input-wrapper">
+                <input id="chatQuestion" type="text" placeholder="Ask a question about your statement..." autocomplete="off">
+                <button class="chat-send-btn" id="askButton" disabled>
+                    <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Check Session Protection
+        const token = localStorage.getItem("jwt");
+        const storedEmployeeId = localStorage.getItem("employee_id");
+        if (!token) {
+            window.location.href = "/login";
+        }
+
+        // Set User details
+        document.getElementById("userBadgeText").innerText = storedEmployeeId || "User";
+
+        // Initialize icons
+        lucide.createIcons();
+
+        // Drag and Drop File Handlers
+        const dropZone = document.getElementById("dropZone");
+        const fileInput = document.getElementById("pdf");
+        const fileBox = document.getElementById("fileSelectedBox");
+        const fileNameDisplay = document.getElementById("fileNameDisplay");
+        const btnRemoveFile = document.getElementById("btnRemoveFile");
+        const btnUpload = document.getElementById("btnUpload");
+
+        // Drag highlights
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, e => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, e => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', e => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if(files.length) {
+                fileInput.files = files;
+                handleFileSelection();
+            }
+        });
+
+        fileInput.addEventListener('change', handleFileSelection);
+
+        function handleFileSelection() {
+            if(fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                if(file.name.toLowerCase().endsWith('.pdf')) {
+                    fileNameDisplay.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+                    fileBox.style.display = "flex";
+                    btnUpload.disabled = false;
+                } else {
+                    alert("Only PDF format is supported.");
+                    fileInput.value = "";
+                }
+            }
+        }
+
+        btnRemoveFile.addEventListener('click', () => {
+            fileInput.value = "";
+            fileBox.style.display = "none";
+            btnUpload.disabled = true;
+        });
+
+        // Simulating detailed step loader sequence
+        let uploadTimer = null;
+        function showProgressSteps() {
+            const container = document.getElementById("progressContainer");
+            container.style.display = "block";
+            
+            const steps = [
+                { id: "step1", ind: "ind1", text: "Uploading statement PDF..." },
+                { id: "step2", ind: "ind2", text: "Extracting text content..." },
+                { id: "step3", ind: "ind3", text: "Structuring transactions via AI..." },
+                { id: "step4", ind: "ind4", text: "Chunking and indexing vector db..." }
+            ];
+
+            // Reset steps UI
+            steps.forEach(s => {
+                const el = document.getElementById(s.id);
+                const indEl = document.getElementById(s.ind);
+                el.className = "step-item";
+                indEl.innerHTML = s.ind.replace("ind", "");
+            });
+
+            let currentStepIdx = 0;
+
+            function runNext() {
+                if (currentStepIdx >= steps.length) return;
+                
+                // Complete previous step
+                if (currentStepIdx > 0) {
+                    const prev = steps[currentStepIdx - 1];
+                    const prevEl = document.getElementById(prev.id);
+                    const prevIndEl = document.getElementById(prev.ind);
+                    prevEl.className = "step-item completed";
+                    prevIndEl.innerHTML = `<i data-lucide="check" style="width:12px; height:12px;"></i>`;
+                    lucide.createIcons({node: prevIndEl});
+                }
+
+                // Activate current step
+                const current = steps[currentStepIdx];
+                const curEl = document.getElementById(current.id);
+                const curIndEl = document.getElementById(current.ind);
+                curEl.className = "step-item active";
+                curIndEl.innerHTML = `<div class="step-spinner"></div>`;
+
+                currentStepIdx++;
+                
+                // Stagger progress animation cycles dynamically
+                let delay = 1200;
+                if (currentStepIdx === 2) delay = 1600;
+                if (currentStepIdx === 3) delay = 2400;
+
+                uploadTimer = setTimeout(runNext, delay);
+            }
+
+            runNext();
+        }
+
+        function clearProgressSteps(success = true) {
+            clearTimeout(uploadTimer);
+            if (success) {
+                // Complete all steps
+                for (let i = 1; i <= 4; i++) {
+                    const el = document.getElementById(`step${i}`);
+                    const indEl = document.getElementById(`ind${i}`);
+                    el.className = "step-item completed";
+                    indEl.innerHTML = `<i data-lucide="check" style="width:12px; height:12px;"></i>`;
+                }
+                lucide.createIcons();
+                setTimeout(() => {
+                    document.getElementById("progressContainer").style.display = "none";
+                }, 2000);
+            } else {
+                document.getElementById("progressContainer").style.display = "none";
+            }
+        }
+
+        // ======================================
+        // Upload PDF API Integration
+        // ======================================
+        const form = document.getElementById("uploadForm");
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const pdfFile = fileInput.files[0];
+            if(!pdfFile) {
+                alert("Please select a PDF file.");
+                return;
+            }
+
+            const data = new FormData();
+            data.append("pdf", pdfFile);
+
+            btnUpload.disabled = true;
+            showProgressSteps();
+
+            try {
+                const response = await fetch("/api/bank/upload", {
+                    method: "POST",
+                    headers: {
+                        Authorization: "Bearer " + token
+                    },
+                    body: data
+                });
+
+                if(!response.ok) {
+                    throw new Error("Upload and indexing failed.");
+                }
+
+                const result = await response.json();
+                clearProgressSteps(true);
+                alert("Statement uploaded and indexed successfully!");
+                
+                // Clear UI selection
+                fileInput.value = "";
+                fileBox.style.display = "none";
+                btnUpload.disabled = true;
+                
+                // Reload list
+                loadStatements();
+            } catch(error) {
+                console.error(error);
+                clearProgressSteps(false);
+                btnUpload.disabled = false;
+                alert("Statement upload failed. Please try again.");
+            }
+        });
+
+        // ======================================
+        // Load Uploaded Statements
+        // ======================================
+        async function loadStatements() {
+            const listDiv = document.getElementById("statementList");
+            try {
+                const response = await fetch("/api/bank/statements", {
+                    headers: {
+                        Authorization: "Bearer " + token
+                    }
+                });
+
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+
+                const statements = await response.json();
+
+                if(statements.length === 0) {
+                    listDiv.innerHTML = `
+                        <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 30px;">
+                            <i data-lucide="folder-open" style="width: 32px; height: 32px; opacity: 0.3; margin-bottom: 8px;"></i>
+                            <p>No statements uploaded yet.</p>
+                        </div>
+                    `;
+                    document.getElementById("quickChips").style.display = "none";
+                    lucide.createIcons({node: listDiv});
+                    return;
+                }
+
+                // Show quick starter tags since statements exist
+                document.getElementById("quickChips").style.display = "flex";
+
+                listDiv.innerHTML = "";
+                statements.forEach(s => {
+                    const formattedDate = new Date(s.created_at).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+
+                    listDiv.innerHTML += `
+                        <div class="statement-card">
+                            <div class="stmt-header">
+                                <div class="stmt-bank">
+                                    <i data-lucide="landmark" style="width:16px; height:16px; color:#6366f1;"></i>
+                                    <span>${s.bank_name || "Unknown Bank"}</span>
+                                </div>
+                                <span class="stmt-period">${s.period || "N/A"}</span>
+                            </div>
+                            <div class="stmt-balances">
+                                <div>
+                                    <div class="balance-label">Opening Balance</div>
+                                    <div class="balance-val">₹ ${s.opening_balance?.toLocaleString() || '0'}</div>
+                                </div>
+                                <div>
+                                    <div class="balance-label">Closing Balance</div>
+                                    <div class="balance-val positive">₹ ${s.closing_balance?.toLocaleString() || '0'}</div>
+                                </div>
+                            </div>
+                            <div class="stmt-footer">
+                                <span>ID: #${s.id}</span>
+                                <span>Uploaded: ${formattedDate}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                lucide.createIcons({node: listDiv});
+            } catch(error) {
+                console.error(error);
+                listDiv.innerHTML = `
+                    <div style="text-align: center; color: #ef4444; font-size: 0.85rem; padding: 20px;">
+                        Failed to load statements.
+                    </div>
+                `;
+            }
+        }
+
+        // ======================================
+        // Chatbot Functionality
+        // ======================================
+        const chatInput = document.getElementById("chatQuestion");
+        const askButton = document.getElementById("askButton");
+        const chatAnswer = document.getElementById("chatAnswer");
+        const emptyChatText = document.getElementById("emptyChatText");
+
+        chatInput.addEventListener("input", () => {
+            askButton.disabled = chatInput.value.trim() === "";
+        });
+
+        chatInput.addEventListener("keydown", (e) => {
+            if(e.key === "Enter" && chatInput.value.trim() !== "") {
+                askQuestion(chatInput.value.trim());
+            }
+        });
+
+        askButton.addEventListener("click", () => {
+            if(chatInput.value.trim() !== "") {
+                askQuestion(chatInput.value.trim());
+            }
+        });
+
+        function submitQuickQuestion(questionText) {
+            askQuestion(questionText);
+        }
+
+        // Parse basic markdown markers into HTML format
+        function formatMarkdown(text) {
+            if (!text) return '';
+            // Basic HTML escape to prevent XSS
+            let html = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            // Bold styling (**text**)
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Italic styling (*text*)
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            
+            // Clean inline lists
+            html = html.replace(/^\s*[-*]\s+(.*?)$/gm, '<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+
+            // Paragraphs split
+            html = html.split('\n\n').map(p => {
+                if (p.startsWith('<ul>') || p.startsWith('<li>')) return p;
+                return `<p>${p.replace(/\n/g, '<br>')}</p>`;
+            }).join('');
+
+            return html;
+        }
+
+        async function askQuestion(questionText) {
+            // Remove empty banner if present
+            if(emptyChatText) {
+                emptyChatText.remove();
+            }
+
+            // Append User Message bubble
+            appendMessage(questionText, 'user');
+            chatInput.value = "";
+            askButton.disabled = true;
+
+            // Append Typing indicator bubble
+            const typingBubble = appendTypingIndicator();
+            chatAnswer.scrollTop = chatAnswer.scrollHeight;
+
+            try {
+                const response = await fetch("/api/bank/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: "Bearer " + token
+                    },
+                    body: JSON.stringify({ question: questionText })
+                });
+
+                if(!response.ok) {
+                    throw new Error("Chat request failed.");
+                }
+
+                const result = await response.json();
+                
+                // Remove typing indicator
+                typingBubble.remove();
+
+                if(result.success) {
+                    appendMessage(result.answer, 'ai', result.sources);
+                } else {
+                    appendMessage(result.answer || "I could not retrieve an answer at this time.", 'ai');
+                }
+            } catch(error) {
+                console.error(error);
+                typingBubble.remove();
+                appendMessage("An error occurred. Please verify your connection or try again.", 'ai');
+            }
+
+            chatAnswer.scrollTop = chatAnswer.scrollHeight;
+        }
+
+        function appendMessage(text, sender, sources = []) {
+            const messageDiv = document.createElement("div");
+            messageDiv.className = `chat-msg ${sender}`;
+
+            const avatarIcon = sender === 'user' ? 'user' : 'bot';
+            
+            let sourcesMarkup = '';
+            if (sender === 'ai' && sources && sources.length > 0) {
+                // Build references markup
+                let listItems = '';
+                sources.forEach((src, idx) => {
+                    listItems += `
+                        <div style="margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 6px;">
+                            <strong>Reference #${idx + 1} (Statement #${src.statement_id}, Chunk #${src.chunk_index}):</strong>
+                            <div style="font-style: italic; margin-top: 4px; line-height: 1.4;">"${src.chunk}"</div>
+                        </div>
+                    `;
+                });
+
+                const sourceId = `sources_${Date.now()}`;
+                sourcesMarkup = `
+                    <div class="sources-section">
+                        <button class="sources-btn" onclick="toggleSources('${sourceId}')">
+                            <i data-lucide="info" style="width:12px; height:12px;"></i>
+                            View referenced statement context (${sources.length})
+                        </button>
+                        <div class="sources-content" id="${sourceId}">
+                            ${listItems}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const formattedText = sender === 'user' ? text : formatMarkdown(text);
+
+            messageDiv.innerHTML = `
+                <div class="chat-avatar">
+                    <i data-lucide="${avatarIcon}" style="width: 16px; height: 16px;"></i>
+                </div>
+                <div class="chat-bubble">
+                    <div>${formattedText}</div>
+                    ${sourcesMarkup}
+                </div>
+            `;
+
+            chatAnswer.appendChild(messageDiv);
+            lucide.createIcons({node: messageDiv});
+            chatAnswer.scrollTop = chatAnswer.scrollHeight;
+        }
+
+        function appendTypingIndicator() {
+            const typingDiv = document.createElement("div");
+            typingDiv.className = "typing-bubble";
+            typingDiv.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            chatAnswer.appendChild(typingDiv);
+            return typingDiv;
+        }
+
+        function toggleSources(elementId) {
+            const el = document.getElementById(elementId);
+            if(el.style.display === "block") {
+                el.style.display = "none";
+            } else {
+                el.style.display = "block";
+            }
+        }
+
+        // ======================================
+        // Session Logout Action
+        // ======================================
+        function logout() {
+            localStorage.removeItem("jwt");
+            localStorage.removeItem("employee_id");
+            localStorage.removeItem("session_id");
+            localStorage.removeItem("role");
+            window.location.href = "/login";
+        }
+
+        // ======================================
+        // Initial Page Load
+        // ======================================
+        loadStatements();
+
+    </script>
+</body>
+</html>

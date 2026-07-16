@@ -3,7 +3,7 @@ from fastapi import UploadFile
 from fastapi import File
 from fastapi import Depends
 from fastapi import Form
-
+from app.core.auth import get_current_user
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -25,15 +25,15 @@ service = WebcamAuthService()
 
 async def authenticate(
 
-employee_id: str = Form(...),
-
 challenge_id: str = Form(...),
 
 challenge: str = Form(...),
 
 image: UploadFile = File(...),
 
-db: Session = Depends(get_db)
+db: Session = Depends(get_db),
+
+current_user = Depends(get_current_user)
 
 ):
 
@@ -62,7 +62,7 @@ db: Session = Depends(get_db)
 
     db,
 
-    employee_id,
+    current_user.employee_id,
 
     challenge,
 

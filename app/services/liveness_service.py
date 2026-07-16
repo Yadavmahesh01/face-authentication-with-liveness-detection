@@ -1,5 +1,7 @@
 import cv2
 import numpy as np
+from typing import Optional, Dict, Any
+
 from app.cv.engine.face_analysis_engine import (
     FaceAnalysisEngine
 )
@@ -13,13 +15,46 @@ class LivenessService:
 
     def __init__(self):
 
-        self.face_engine = (
-            FaceAnalysisEngine()
-        )
+        self.face_engine = None
 
-        self.passive_detector = (
-            SilentFaceDetector()
-        )
+        self.passive_detector = None
+
+        self.active_pipeline = None
+
+
+    def get_face_engine(self) -> FaceAnalysisEngine:
+
+     if self.face_engine is None:
+
+        print("Loading FaceAnalysisEngine...")
+
+        self.face_engine = FaceAnalysisEngine()
+
+     return self.face_engine
+
+
+    def get_passive_detector(self) -> SilentFaceDetector:
+
+     if self.passive_detector is None:
+
+        print("Loading SilentFaceDetector...")
+
+        self.passive_detector = SilentFaceDetector()
+
+     return self.passive_detector
+
+
+    def get_active_pipeline(self):
+
+     if self.active_pipeline is None:
+
+        print("Loading ActivePipeline...")
+
+        from app.cv.active.active_pipeline import ActivePipeline
+
+        self.active_pipeline = ActivePipeline()
+
+     return self.active_pipeline    
 
     def verify_passive(
         self,
@@ -36,11 +71,9 @@ class LivenessService:
             cv2.IMREAD_COLOR
         )
 
-        face_data = (
-            self.face_engine.analyze(
-                frame
-            )
-        )
+        face_engine = self.get_face_engine()
+
+        face_data = face_engine.analyze(frame)
 
         if not face_data.face_detected:
 
@@ -49,11 +82,9 @@ class LivenessService:
                 "message": "No face detected"
             }
 
-        result = (
-            self.passive_detector.predict(
-                face_data.face_crop
-            )
-        )
+        detector = self.get_passive_detector()
+
+        result = detector.predict(face_data.face_crop)
 
         return {
             "success": True,
@@ -78,11 +109,9 @@ class LivenessService:
         cv2.IMREAD_COLOR
     )
 
-        face_data = (
-        self.face_engine.analyze(
-            frame
-        )
-    )
+        face_engine = self.get_face_engine()
+
+        face_data = face_engine.analyze(frame)
 
         if not face_data.face_detected:
             return {
@@ -90,11 +119,7 @@ class LivenessService:
             "message": "No face detected"
         }
 
-        from app.cv.active.active_pipeline import (
-        ActivePipeline
-    )
-
-        pipeline = ActivePipeline()
+        pipeline = self.get_active_pipeline()
 
         verified = (
         pipeline.verify(

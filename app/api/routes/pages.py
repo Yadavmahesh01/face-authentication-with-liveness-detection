@@ -40,3 +40,10 @@ def webcam_page(request: Request):
         "webcam_auth.html",
         {"request": request}
     )
+
+@router.get("/dashboard")
+def dashboard_page(request: Request):
+    return templates.TemplateResponse(
+        "banking_dashboard.html",
+        {"request": request}
+    )

@@ -1,6 +1,9 @@
+from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.models.user import User
+from app.models.application import Application
+from app.schemas.application import ApplicationCreate
 from datetime import datetime
 from datetime import timedelta
 
@@ -62,19 +65,17 @@ class UserRepository:
         .all()
     )
     def authenticate_user(
-    self,
-    employee_id
-):
-
+        self,
+        employee_id
+    ):
         return (
-        self.db.query(User)
-        .filter(
-            User.employee_id
-            ==
-            employee_id
+            self.db.query(User)
+            .filter(
+                (User.employee_id == employee_id) |
+                (User.email == employee_id)
+            )
+            .first()
         )
-        .first()
-    )
 
     def approve_user(
     self,
@@ -121,7 +122,7 @@ class UserRepository:
 
         approved=False,
 
-        active=False,
+        active=True,
         face_registered=False,
         failed_attempts=0,
         locked_until=None
@@ -195,9 +196,87 @@ class UserRepository:
      user.face_registered = True
 
      user.active = True
+    def create_application(self, application_data: ApplicationCreate, face_embedding: Optional[bytes] = None):
+        from app.core.security import hash_password
+        dob = None
+        if application_data.date_of_birth:
+            try:
+                dob = datetime.strptime(application_data.date_of_birth, "%Y-%m-%d")
+            except ValueError:
+                pass
 
-     self.db.commit()
+        app = Application(
+            employee_id=application_data.employee_id,
+            full_name=application_data.full_name,
+            email=application_data.email,
+            initial_deposit=application_data.initial_deposit,
+            password_hash=hash_password(application_data.password),
+            date_of_birth=dob,
+            phone_number=application_data.phone_number,
+            address=application_data.address,
+            government_id=application_data.government_id,
+            face_embedding=face_embedding,
+            status="pending",
+        )
+        self.db.add(app)
+        self.db.commit()
+        self.db.refresh(app)
+        return app
 
-     self.db.refresh(user)
+    def get_pending_applications(self):
+        """Return all applications with status pending."""
+        return self.db.query(Application).filter(Application.status == "pending").all()
 
-     return user 
+    def approve_application(self, application_id: int, customer_id: str, account_number: str):
+        """Approve an application: create a User with the provided Customer ID & Account Number,
+        copy KYC details and face embedding, and update Application status.
+        Returns the created User instance.
+        """
+        # Load application
+        app = self.db.query(Application).filter(Application.id == application_id, Application.status == "pending").first()
+        if not app:
+            return None
+
+        # Create User record
+        user = User(
+            employee_id=customer_id,
+            customer_id=customer_id,
+            full_name=app.full_name,
+            email=app.email,
+            password_hash=app.password_hash,
+            role="customer",
+            approved=True,
+            active=True,
+            face_registered=(app.face_embedding is not None),
+            face_embedding=app.face_embedding,
+            account_number=account_number,
+            initial_deposit=app.initial_deposit,
+            date_of_birth=app.date_of_birth,
+            phone_number=app.phone_number,
+            address=app.address,
+            government_id=app.government_id,
+        )
+
+        # Rename face image if exists
+        import os
+        from pathlib import Path
+        pending_path = Path(f"storage/faces/pending_{app.id}.jpg")
+        if pending_path.exists():
+            dest_path = Path(f"storage/faces/{customer_id}.jpg")
+            dest_path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                if dest_path.exists():
+                    os.remove(dest_path)
+                os.rename(pending_path, dest_path)
+                user.image_path = str(dest_path)
+            except Exception as e:
+                print(f"Error renaming biometric photo: {e}")
+
+        self.db.add(user)
+        # Update application status
+        app.status = "approved"
+        app.approved_at = datetime.utcnow()
+        self.db.commit()
+        self.db.refresh(user)
+        self.db.refresh(app)
+        return user

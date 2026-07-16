@@ -2,8 +2,14 @@ from datetime import datetime
 from datetime import timedelta
 
 from jose import jwt
+from jose import JWTError
 
 from passlib.context import CryptContext
+
+from fastapi import Depends
+from fastapi import HTTPException
+
+from fastapi.security import OAuth2PasswordBearer
 
 from app.core.config import settings
 
@@ -15,7 +21,9 @@ pwd_context = CryptContext(
 SECRET_KEY = settings.SECRET_KEY
 
 ALGORITHM = settings.ALGORITHM
-
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="/api/user/login"
+)
 
 def hash_password(
     password: str
@@ -46,8 +54,11 @@ def create_access_token(
     expire = (
         datetime.utcnow()
         +
-        timedelta(hours=8)
+        timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
+
+    if "employee_id" not in payload and payload.get("sub"):
+        payload["employee_id"] = payload["sub"]
 
     payload.update(
         {
@@ -84,3 +95,45 @@ def create_refresh_token(
         SECRET_KEY,
         algorithm=ALGORITHM
     )
+
+def decode_access_token(
+    token: str
+):
+
+    try:
+
+        payload = jwt.decode(
+
+            token,
+
+            SECRET_KEY,
+
+            algorithms=[ALGORITHM]
+
+        )
+
+        return payload
+
+    except JWTError:
+
+        return None
+    
+def get_current_user(
+
+    token: str = Depends(oauth2_scheme)
+
+):
+
+    payload = decode_access_token(token)
+
+    if payload is None:
+
+        raise HTTPException(
+
+            status_code=401,
+
+            detail="Invalid Token"
+
+        )
+
+    return payload    

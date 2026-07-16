@@ -14,12 +14,12 @@ from sqlalchemy.orm import Session
 from app.core.database import (
     get_db
 )
-
+from app.core.auth import get_current_user
 print("RECOGNITION ROUTE LOADED")
 
 router = APIRouter()
 
-# service = RecognitionService()
+
 service = None
 
 
@@ -27,43 +27,64 @@ service = None
 
 @router.post("/register")
 async def register_face(
-    user_id: str,
+
     image: UploadFile = File(...),
-    db: Session = Depends(get_db)
+
+    db: Session = Depends(get_db),
+
+    current_user = Depends(get_current_user)
+
 ):
     print("REGISTER ENDPOINT HIT")
 
     global service
 
     if service is None:
-        service = RecognitionService()
+
+       print("Loading RecognitionService...")
+
+       service = RecognitionService()
 
     image_bytes = await image.read()
 
     print("IMAGE SIZE =", len(image_bytes))
 
     return service.register_face(
-        db,
-        user_id,
-        image_bytes
-    )
+
+    db,
+
+    current_user.employee_id,
+
+    image_bytes
+
+)
 
 @router.post("/verify")
 async def verify_face(
-    user_id: str,
-    image: UploadFile = File(...),
-    db: Session = Depends(get_db)
-):
 
+    image: UploadFile = File(...),
+
+    db: Session = Depends(get_db),
+
+    current_user = Depends(get_current_user)
+
+):
     global service
 
     if service is None:
-        service = RecognitionService()
 
+       print("Loading RecognitionService...")
+
+       service = RecognitionService()
+    
     image_bytes = await image.read()
 
     return service.verify_face(
-        db,
-        user_id,
-        image_bytes
-    )
+
+    db,
+
+    current_user.employee_id,
+
+    image_bytes
+
+)

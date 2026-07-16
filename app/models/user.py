@@ -10,6 +10,7 @@ from datetime import datetime
 
 from app.core.database import Base
 
+from sqlalchemy import LargeBinary
 
 class User(Base):
 
@@ -62,7 +63,15 @@ class User(Base):
         Boolean,
         default=False
     )
+    image_path = Column(
+        String,
+        nullable=True
+    )
 
+    face_embedding = Column(
+    LargeBinary,
+    nullable=True
+)
     failed_attempts = Column(
         Integer,
         default=0
@@ -76,4 +85,48 @@ class User(Base):
     created_at = Column(
         DateTime,
         default=datetime.utcnow
+    )
+
+    # Banking Fields
+    account_number = Column(
+        String,
+        unique=True,
+        nullable=True  # Generated after approval
+    )
+    
+    customer_id = Column(
+        String,
+        unique=True,
+        nullable=True  # Generated after approval
+    )
+    
+    account_type = Column(
+        String,
+        default="checking"  # checking, savings
+    )
+    
+    # KYC Fields
+    date_of_birth = Column(
+        DateTime,
+        nullable=True
+    )
+    
+    phone_number = Column(
+        String,
+        nullable=True
+    )
+    
+    address = Column(
+        String,
+        nullable=True
+    )
+    
+    government_id = Column(
+        String,
+        nullable=True
+    )
+    
+    initial_deposit = Column(
+        Integer,  # Amount in cents
+        default=0
     )

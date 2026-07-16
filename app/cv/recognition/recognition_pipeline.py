@@ -11,22 +11,35 @@ class RecognitionPipeline:
 
     def __init__(self):
 
-        self.encoder = (
-            FaceEncoder()
-        )
+        self.encoder = None
 
-        self.matcher = (
-            FaceMatcher()
-        )
+        self.matcher = None
+    def get_encoder(self):
 
+     if self.encoder is None:
+
+        print("Loading Face Encoder...")
+
+        self.encoder = FaceEncoder()
+
+     return self.encoder
+
+
+    def get_matcher(self):
+
+     if self.matcher is None:
+
+        self.matcher = FaceMatcher()
+
+     return self.matcher
     def create_embedding(
         self,
         face_crop
     ):
 
-        return self.encoder.encode(
-            face_crop
-        )
+        encoder = self.get_encoder()
+
+        return encoder.encode(face_crop)
 
     def verify(
         self,
@@ -34,11 +47,9 @@ class RecognitionPipeline:
         current_face
     ):
 
-        current_embedding = (
-            self.encoder.encode(
-                current_face
-            )
-        )
+        encoder = self.get_encoder()
+
+        current_embedding = encoder.encode( current_face)
 
         if current_embedding is None:
 
@@ -47,7 +58,9 @@ class RecognitionPipeline:
                 "message": "No face encoding"
             }
 
-        return self.matcher.match(
-            stored_embedding,
-            current_embedding
-        )
+        matcher = self.get_matcher()
+
+        return matcher.match(
+        stored_embedding,
+        current_embedding
+)

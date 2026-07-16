@@ -3,513 +3,472 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Admin Dashboard – Face Auth System</title>
+  <title>Customer Management – Secure Financial Bank</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --blue:    #1a56db;
-      --blue-lt: #eff6ff;
-      --green:   #15803d;
-      --green-lt:#f0fdf4;
-      --red:     #b91c1c;
-      --red-lt:  #fef2f2;
-      --gray:    #6b7280;
-      --border:  #e5e7eb;
-      --bg:      #f9fafb;
-      --white:   #fff;
-      --text:    #111827;
+      --primary: #0F172A;
+      --secondary: #1E3A8A;
+      --accent: #2563EB;
+      --success: #16A34A;
+      --bg: #F8FAFC;
+      --white: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #111827;
+      --muted: #6B7280;
     }
-
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
+      font-family: 'Inter', sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
-
-    /* ── Top nav ─────────────────────────────────────────────────── */
     nav {
       background: var(--white);
       border-bottom: 1px solid var(--border);
-      height: 56px;
+      height: 64px;
       display: flex;
       align-items: center;
-      padding: 0 24px;
-      gap: 16px;
+      padding: 0 32px;
+      gap: 20px;
       position: sticky;
       top: 0;
       z-index: 100;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    .nav-logo { font-weight: 700; font-size: 1rem; color: var(--blue); display: flex; align-items: center; gap: 8px; }
-    .nav-logo span { background: var(--blue); color: #fff; border-radius: 6px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: .9rem; }
-    .nav-badge { background: #fee2e2; color: #991b1b; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
-    .nav-right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
-    .nav-right .emp-id { font-size: .82rem; color: var(--gray); }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+    }
+    .nav-name {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .nav-badge {
+      background: #FEF2F2;
+      color: #B91C1C;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .nav-right {
+      margin-left: auto;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .nav-user { font-size: 0.875rem; color: var(--muted); }
     .btn-sm {
-      padding: 6px 14px; border-radius: 5px; border: 1px solid var(--border);
-      font-size: .8rem; font-weight: 600; cursor: pointer; background: var(--white);
-      color: var(--text); transition: background .15s;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--white);
+      color: var(--text);
+      transition: all 0.2s;
     }
     .btn-sm:hover { background: var(--bg); }
-    .btn-sm.danger { border-color: #fca5a5; color: var(--red); }
-
-    /* ── Layout ──────────────────────────────────────────────────── */
-    .page { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
-
-    /* ── Tab nav ─────────────────────────────────────────────────── */
-    .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 28px; }
-    .tab {
-      padding: 10px 20px; font-size: .85rem; font-weight: 600; color: var(--gray);
-      cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px;
-      transition: color .15s, border-color .15s; white-space: nowrap;
+    .btn-sm.danger { border-color: #FCA5A5; color: #B91C1C; }
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
     }
-    .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 32px;
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 12px 24px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
     .tab:hover:not(.active) { color: var(--text); }
-
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-
-    /* ── Stat cards ──────────────────────────────────────────────── */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
     .stat-card {
-      background: var(--white); border: 1px solid var(--border); border-radius: 8px;
-      padding: 16px 18px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: all 0.2s;
     }
-    .stat-card .label { font-size: .75rem; color: var(--gray); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
-    .stat-card .value { font-size: 1.6rem; font-weight: 700; color: var(--text); }
-    .stat-card.green .value { color: var(--green); }
-    .stat-card.red   .value { color: var(--red); }
-    .stat-card.blue  .value { color: var(--blue); }
-
-    /* ── Section heading ─────────────────────────────────────────── */
-    .section-head { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: 14px; }
-
-    /* ── Form card ───────────────────────────────────────────────── */
+    .stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); transform: translateY(-2px); }
+    .stat-card .label {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-card.green .value { color: var(--success); }
+    .stat-card.red .value { color: #B91C1C; }
+    .stat-card.blue .value { color: var(--accent); }
+    .section-head {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .refresh-btn {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+      font-weight: 500;
+    }
     .form-card {
-      background: var(--white); border: 1px solid var(--border); border-radius: 8px;
-      padding: 22px 24px; margin-bottom: 28px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 32px;
     }
-    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
-    .form-row label { display: block; font-size: .78rem; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    .form-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .form-row label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
     .form-row input {
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
-      font-size: .85rem; color: var(--text); outline: none; min-width: 130px;
-      transition: border-color .2s;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      color: var(--text);
+      outline: none;
+      min-width: 160px;
+      transition: all 0.2s;
     }
-    .form-row input:focus { border-color: var(--blue); }
+    .form-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
     .btn-primary {
-      padding: 8px 18px; background: var(--blue); color: #fff; border: none;
-      border-radius: 6px; font-size: .85rem; font-weight: 600; cursor: pointer;
-      transition: background .15s; white-space: nowrap;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
     }
-    .btn-primary:hover { background: #1648c0; }
-    .btn-primary:disabled { background: #9ca3af; cursor: default; }
-
-    /* ── Table ───────────────────────────────────────────────────── */
-    .table-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin-bottom: 28px; }
-    table { width: 100%; border-collapse: collapse; font-size: .83rem; }
-    th { padding: 10px 14px; text-align: left; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--gray); background: #f9fafb; border-bottom: 1px solid var(--border); }
-    td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:disabled { background: #9CA3AF; cursor: default; }
+    .table-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-bottom: 32px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: #F9FAFB;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #f9fafb; }
-
+    tr:hover td { background: #F9FAFB; }
     .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 20px;
-      font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
-    .badge-green  { background: var(--green-lt); color: var(--green); }
-    .badge-red    { background: var(--red-lt);   color: var(--red); }
-    .badge-gray   { background: #f3f4f6;         color: var(--gray); }
-    .badge-blue   { background: var(--blue-lt);  color: var(--blue); }
-
+    .badge-green { background: #F0FDF4; color: var(--success); }
+    .badge-red { background: #FEF2F2; color: #B91C1C; }
+    .badge-gray { background: #F3F4F6; color: var(--muted); }
+    .badge-blue { background: #EFF6FF; color: var(--accent); }
     .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-    .act { padding: 4px 10px; border-radius: 5px; border: 1px solid; font-size: .75rem; font-weight: 600; cursor: pointer; background: var(--white); transition: background .15s; }
-    .act-approve { border-color: #86efac; color: var(--green); }
-    .act-approve:hover { background: var(--green-lt); }
-    .act-disable { border-color: #fcd34d; color: #92400e; }
-    .act-disable:hover { background: #fffbeb; }
-    .act-remove  { border-color: #fca5a5; color: var(--red); }
-    .act-remove:hover  { background: var(--red-lt); }
-    .act-reset   { border-color: #a5b4fc; color: #4338ca; }
-    .act-reset:hover   { background: #eef2ff; }
-
-    /* ── Empty state ─────────────────────────────────────────────── */
-    .empty { padding: 32px; text-align: center; color: var(--gray); font-size: .85rem; }
-
-    /* ── Toast ───────────────────────────────────────────────────── */
+    .act {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--white);
+      transition: all 0.2s;
+    }
+    .act-approve { border-color: #86EFAC; color: var(--success); }
+    .act-approve:hover { background: #F0FDF4; }
+    .act-disable { border-color: #FCD34D; color: #92400E; }
+    .act-disable:hover { background: #FFFBEB; }
+    .act-remove { border-color: #FCA5A5; color: #B91C1C; }
+    .act-remove:hover { background: #FEF2F2; }
+    .act-reset { border-color: #A5B4FC; color: #4338CA; }
+    .act-reset:hover { background: #EEF2FF; }
+    .empty { padding: 40px; text-align: center; color: var(--muted); font-size: 0.9375rem; }
     #toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: #111; color: #fff; padding: 10px 22px; border-radius: 6px;
-      font-size: .85rem; opacity: 0; pointer-events: none; transition: opacity .3s;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: var(--white);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
       z-index: 999;
     }
     #toast.show { opacity: 1; }
-    #toast.err  { background: var(--red); }
-
-    .refresh-btn { font-size: .78rem; color: var(--gray); cursor: pointer; text-decoration: underline; }
+    #toast.err { background: #B91C1C; }
   </style>
 </head>
 <body>
-
 <nav>
-  <div class="nav-logo">Face Auth System</div>
+  <div class="nav-logo">
+    <div class="nav-icon">
+      <i data-lucide="shield-check" style="width: 22px; height: 22px;"></i>
+    </div>
+    <div class="nav-name">Secure Financial Bank</div>
+  </div>
   <span class="nav-badge">ADMIN</span>
   <div class="nav-right">
-    <span class="emp-id" id="nav-user"></span>
+    <span class="nav-user" id="nav-user"></span>
     <button class="btn-sm danger" onclick="logout()">Sign Out</button>
   </div>
 </nav>
-
 <div class="page">
-
-  <!-- Tabs -->
   <div class="tabs">
     <div class="tab active" onclick="switchTab('overview')">Overview</div>
-    <div class="tab" onclick="switchTab('employees')">Employees</div>
-    <div class="tab" onclick="switchTab('create')">Create Employee</div>
-    <div class="tab" onclick="switchTab('logs')">Auth Logs</div>
+    <div class="tab" onclick="switchTab('customers')">Customer Directory</div>
+    <div class="tab" onclick="switchTab('applications')">Account Applications</div>
+    <div class="tab" onclick="switchTab('logs')">Authentication Logs</div>
     <div class="tab" onclick="switchTab('audit')">Security Audit</div>
   </div>
-
-  <!-- ═══ OVERVIEW ══════════════════════════════════════════════════ -->
   <div id="tab-overview" class="tab-panel active">
     <div class="stats-grid" id="stats-grid">
       <div class="stat-card"><div class="label">Loading…</div><div class="value">—</div></div>
     </div>
-    <div class="section-head">Recent Login Sessions <span class="refresh-btn" onclick="loadRecentLogins()">(refresh)</span></div>
-    <div class="table-wrap" id="recent-logins-wrap">
-      <div class="empty">Loading…</div>
-    </div>
+    <div class="section-head">Recent Authentication Sessions <span class="refresh-btn" onclick="loadRecentLogins()">(refresh)</span></div>
+    <div class="table-wrap" id="recent-logins-wrap"><div class="empty">Loading…</div></div>
   </div>
-
-  <!-- ═══ EMPLOYEES ═════════════════════════════════════════════════ -->
-  <div id="tab-employees" class="tab-panel">
-    <div class="section-head">All Employees <span class="refresh-btn" onclick="loadAllUsers()">(refresh)</span></div>
-    <div class="table-wrap" id="all-users-wrap">
-      <div class="empty">Loading…</div>
-    </div>
+  <div id="tab-customers" class="tab-panel">
+    <div class="section-head">Customer Directory <span class="refresh-btn" onclick="loadAllUsers()">(refresh)</span></div>
+    <div class="table-wrap" id="all-users-wrap"><div class="empty">Loading…</div></div>
   </div>
-
-  <!-- ═══ CREATE EMPLOYEE ═══════════════════════════════════════════ -->
-  <div id="tab-create" class="tab-panel">
-    <div class="section-head">Create New Employee</div>
-    <div class="form-card">
-      <div class="form-row">
-        <div>
-          <label>Employee ID</label>
-          <input type="text" id="new-emp-id" placeholder="EMP005"/>
-        </div>
-        <div>
-          <label>Full Name</label>
-          <input type="text" id="new-full-name" placeholder="John Smith"/>
-        </div>
-        <div>
-          <label>Email</label>
-          <input type="text" id="new-email" placeholder="john@example.com"/>
-        </div>
-        <div>
-          <label>Temporary Password</label>
-          <input type="password" id="new-password" placeholder="Password"/>
-        </div>
-        <button class="btn-primary" onclick="createEmployee()">Create Employee</button>
-      </div>
-      <p style="font-size:.78rem;color:#6b7280;margin-top:12px;">
-        After creation the employee must be approved before they can log in. They register their own face.
-      </p>
-    </div>
+  <div id="tab-applications" class="tab-panel">
+    <div class="section-head">Pending Account Onboarding Requests <span class="refresh-btn" onclick="loadPendingApplications()">(refresh)</span></div>
+    <div class="table-wrap" id="pending-apps-wrap"><div class="empty">Loading…</div></div>
   </div>
-
-  <!-- ═══ AUTH LOGS ══════════════════════════════════════════════════ -->
   <div id="tab-logs" class="tab-panel">
     <div class="section-head">Recent Authentication Failures <span class="refresh-btn" onclick="loadFailures()">(refresh)</span></div>
     <div class="table-wrap" id="failures-wrap"><div class="empty">Loading…</div></div>
   </div>
-
-  <!-- ═══ SECURITY AUDIT ════════════════════════════════════════════ -->
   <div id="tab-audit" class="tab-panel">
     <div class="section-head">Security Audit Log <span class="refresh-btn" onclick="loadAudit()">(refresh)</span></div>
     <div class="table-wrap" id="audit-wrap"><div class="empty">Loading…</div></div>
   </div>
+</div>
 
-</div><!-- /page -->
+<!-- Approval Modal Dialog -->
+<div id="approve-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center;">
+  <div style="background:#FFFFFF; border-radius:12px; width:100%; max-width:480px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04); position:relative;">
+    <h3 style="font-size:1.25rem; font-weight:700; color:#0F172A; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+      <i data-lucide="shield-check" style="color:#16A34A; width:22px; height:22px;"></i>
+      Approve Onboarding Application
+    </h3>
+    <p style="font-size:0.875rem; color:#6B7280; margin-bottom:20px; line-height:1.5;">
+      Assign the official banking credentials below to finalize account creation for <strong id="modal-app-name">Applicant</strong>.
+    </p>
+    <input type="hidden" id="modal-app-id"/>
+    
+    <div style="margin-bottom:16px;">
+      <label style="display:block; font-size:0.8125rem; font-weight:600; color:#374151; margin-bottom:6px;">Generated Customer ID</label>
+      <input type="text" id="modal-cust-id" style="width:100%; padding:10px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:0.9375rem; color:#111827; outline:none;" required/>
+    </div>
+    
+    <div style="margin-bottom:24px;">
+      <label style="display:block; font-size:0.8125rem; font-weight:600; color:#374151; margin-bottom:6px;">Generated Account Number</label>
+      <input type="text" id="modal-acct-num" style="width:100%; padding:10px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:0.9375rem; color:#111827; outline:none;" required/>
+    </div>
+    
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button style="padding:9px 16px; border:1.5px solid #E5E7EB; border-radius:8px; font-size:0.875rem; font-weight:600; color:#374151; background:#FFFFFF; cursor:pointer;" onclick="closeApproveModal()">Cancel</button>
+      <button style="padding:9px 18px; border:none; border-radius:8px; font-size:0.875rem; font-weight:600; color:#FFFFFF; background:linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); cursor:pointer; box-shadow:0 4px 10px rgba(30,58,138,0.2);" onclick="submitApproval()">Confirm Approval</button>
+    </div>
+  </div>
+</div>
 
 <div id="toast"></div>
-
 <script>
-// ──────────────────────────────────────────────────────────────────
-// Auth helpers
-// ──────────────────────────────────────────────────────────────────
-const token = () => localStorage.getItem("jwt") || "";
-const empId = () => localStorage.getItem("employee_id") || "";
+lucide.createIcons();
+const token=()=>localStorage.getItem("jwt")||"";
+const empId=()=>localStorage.getItem("employee_id")||"";
+document.getElementById("nav-user").textContent=empId();
+function authHeaders(){return{"Authorization":"Bearer "+token()}}
+async function apiFetch(url,opts={}){opts.headers=Object.assign({},authHeaders(),opts.headers||{});const res=await fetch(url,opts);if(res.status===401||res.status===403){toast("Session expired – redirecting",true);setTimeout(()=>{window.location.href="/login"},1500);throw new Error("Unauthorised")}return res.json()}
+const TAB_LOADERS={overview:()=>{loadStats();loadRecentLogins()},customers:()=>{loadAllUsers()},applications:()=>{loadPendingApplications()},logs:()=>{loadFailures()},audit:()=>{loadAudit()}};
+function switchTab(name){document.querySelectorAll(".tab").forEach((t,i)=>{const names=["overview","customers","applications","logs","audit"];t.classList.toggle("active",names[i]===name)});document.querySelectorAll(".tab-panel").forEach(p=>{p.classList.toggle("active",p.id==="tab-"+name)});if(TAB_LOADERS[name])TAB_LOADERS[name]()}
+async function loadStats(){try{const d=await apiFetch("/api/dashboard/summary");const grid=document.getElementById("stats-grid");const cards=[{label:"Total Customers",value:d.total_users,cls:""},{label:"Verified",value:d.approved_users,cls:"green"},{label:"Active",value:d.active_users,cls:"green"},{label:"Biometric Registered",value:d.face_registered,cls:"blue"},{label:"Successful Auth",value:d.successful_logins,cls:"green"},{label:"Failed Auth",value:d.failed_logins,cls:"red"},{label:"Active Sessions",value:d.active_sessions,cls:"blue"}];grid.innerHTML=cards.map(c=>`<div class="stat-card ${c.cls}"><div class="label">${c.label}</div><div class="value">${c.value}</div></div>`).join("")}catch{}}
+async function loadRecentLogins(){const wrap=document.getElementById("recent-logins-wrap");try{const rows=await apiFetch("/api/dashboard/recent-logins");if(!rows.length){wrap.innerHTML='<div class="empty">No authentication sessions found.</div>';return}wrap.innerHTML=`<table><tr><th>Customer ID</th><th>Login Time</th><th>Status</th><th>IP Address</th></tr>${rows.map(r=>`<tr><td>${r.employee_id}</td><td>${fmt(r.login_time)}</td><td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status}</span></td><td>${r.ip_address||'—'}</td></tr>`).join("")}</table>`}catch{}}
+async function loadAllUsers(){const wrap=document.getElementById("all-users-wrap");try{const users=await apiFetch("/api/admin/all-users");if(!users.length){wrap.innerHTML='<div class="empty">No customers found.</div>';return}wrap.innerHTML=`<table><tr><th>Customer ID</th><th>Name</th><th>Email</th><th>Verified</th><th>Active</th><th>Biometric</th><th>Created</th><th>Actions</th></tr>${users.map(u=>`<tr><td><b>${u.employee_id}</b></td><td>${u.full_name}</td><td>${u.email}</td><td>${badge(u.approved,"Yes","No")}</td><td>${badge(u.active,"Active","Disabled")}</td><td>${badge(u.face_registered,"Registered","Pending")}</td><td style="font-size:0.75rem;color:var(--muted)">${fmtDate(u.created_at)}</td><td><div class="action-btns">${u.active?`<button class="act act-disable" onclick="disable('${u.employee_id}')">Disable</button>`:`<button class="act act-approve" onclick="enable('${u.employee_id}')">Enable</button>`}<button class="act act-reset" onclick="resetAccess('${u.employee_id}')">Reset</button><button class="act act-remove" onclick="removeEmployee('${u.employee_id}')">Remove</button></div></td></tr>`).join("")}</table>`}catch{}}
 
-document.getElementById("nav-user").textContent = empId();
-
-function authHeaders() {
-  return { "Authorization": "Bearer " + token() };
+function generateRandomCustomerId() {
+  const randNum = Math.floor(100000 + Math.random() * 900000);
+  return `CUST-${randNum}`;
 }
-
-async function apiFetch(url, opts = {}) {
-  opts.headers = Object.assign({}, authHeaders(), opts.headers || {});
-  const res = await fetch(url, opts);
-  if (res.status === 401 || res.status === 403) {
-    toast("Session expired – redirecting to login", true);
-    setTimeout(() => { window.location.href = "/login"; }, 1500);
-    throw new Error("Unauthorised");
+function generateRandomAccountNumber() {
+  let acct = "";
+  for (let i = 0; i < 12; i++) {
+    acct += Math.floor(Math.random() * 10);
   }
-  return res.json();
+  return acct;
 }
-
-// ──────────────────────────────────────────────────────────────────
-// Tab switching
-// ──────────────────────────────────────────────────────────────────
-const TAB_LOADERS = {
-  overview:  () => { loadStats(); loadRecentLogins(); },
-  employees: () => { loadAllUsers(); },
-  create:    () => {},
-  logs:      () => { loadFailures(); },
-  audit:     () => { loadAudit(); },
-};
-
-function switchTab(name) {
-  document.querySelectorAll(".tab").forEach((t, i) => {
-    const names = ["overview","employees","create","logs","audit"];
-    t.classList.toggle("active", names[i] === name);
-  });
-  document.querySelectorAll(".tab-panel").forEach(p => {
-    p.classList.toggle("active", p.id === "tab-" + name);
-  });
-  if (TAB_LOADERS[name]) TAB_LOADERS[name]();
+function openApproveModal(appId, applicantName) {
+  document.getElementById("modal-app-id").value = appId;
+  document.getElementById("modal-app-name").textContent = applicantName;
+  document.getElementById("modal-cust-id").value = generateRandomCustomerId();
+  document.getElementById("modal-acct-num").value = generateRandomAccountNumber();
+  document.getElementById("approve-modal").style.display = "flex";
+  lucide.createIcons();
 }
-
-// ──────────────────────────────────────────────────────────────────
-// Stats
-// ──────────────────────────────────────────────────────────────────
-async function loadStats() {
+function closeApproveModal() {
+  document.getElementById("approve-modal").style.display = "none";
+}
+async function submitApproval() {
+  const appId = document.getElementById("modal-app-id").value;
+  const custId = document.getElementById("modal-cust-id").value.trim();
+  const acctNum = document.getElementById("modal-acct-num").value.trim();
+  if(!custId || !acctNum) {
+    toast("Both fields are required", true);
+    return;
+  }
+  closeApproveModal();
   try {
-    const d = await apiFetch("/api/dashboard/summary");
-    const grid = document.getElementById("stats-grid");
-    const cards = [
-      { label: "Total Employees", value: d.total_users,       cls: "" },
-      { label: "Approved",        value: d.approved_users,    cls: "green" },
-      { label: "Active",          value: d.active_users,      cls: "green" },
-      { label: "Faces Enrolled",  value: d.face_registered,   cls: "blue" },
-      { label: "Auth Success",    value: d.successful_logins, cls: "green" },
-      { label: "Auth Failed",     value: d.failed_logins,     cls: "red" },
-      { label: "Active Sessions", value: d.active_sessions,   cls: "blue" },
-    ];
-    grid.innerHTML = cards.map(c => `
-      <div class="stat-card ${c.cls}">
-        <div class="label">${c.label}</div>
-        <div class="value">${c.value}</div>
-      </div>`).join("");
-  } catch {}
+    const d = await apiFetch(`/api/admin/approve-application?application_id=${appId}&customer_id=${enc(custId)}&account_number=${enc(acctNum)}`, {method:"POST"});
+    if(d.success) {
+      toast("Application approved. Customer created successfully.");
+      loadPendingApplications();
+      loadStats();
+    } else {
+      toast(d.message || "Failed to approve application", true);
+    }
+  } catch(e) {
+    toast("Failed to approve application", true);
+  }
 }
 
-// ──────────────────────────────────────────────────────────────────
-// Recent logins
-// ──────────────────────────────────────────────────────────────────
-async function loadRecentLogins() {
-  const wrap = document.getElementById("recent-logins-wrap");
+async function loadPendingApplications() {
+  const wrap = document.getElementById("pending-apps-wrap");
   try {
-    const rows = await apiFetch("/api/dashboard/recent-logins");
-    if (!rows.length) { wrap.innerHTML = '<div class="empty">No login sessions found.</div>'; return; }
-    wrap.innerHTML = `<table>
-      <tr><th>Employee ID</th><th>Login Time</th><th>Status</th><th>IP Address</th></tr>
-      ${rows.map(r => `<tr>
-        <td>${r.employee_id}</td>
-        <td>${fmt(r.login_time)}</td>
-        <td><span class="badge ${r.status === 'ACTIVE' ? 'badge-green' : 'badge-gray'}">${r.status}</span></td>
-        <td>${r.ip_address || '—'}</td>
-      </tr>`).join("")}
-    </table>`;
-  } catch {}
-}
-
-// ──────────────────────────────────────────────────────────────────
-// All employees
-// ──────────────────────────────────────────────────────────────────
-async function loadAllUsers() {
-  const wrap = document.getElementById("all-users-wrap");
-  try {
-    const users = await apiFetch("/api/admin/all-users");
-    if (!users.length) { wrap.innerHTML = '<div class="empty">No employees found.</div>'; return; }
+    const apps = await apiFetch("/api/admin/pending-applications");
+    if (!apps.length) {
+      wrap.innerHTML = '<div class="empty">No pending account applications.</div>';
+      return;
+    }
     wrap.innerHTML = `<table>
       <tr>
-        <th>Employee ID</th><th>Name</th><th>Email</th>
-        <th>Approved</th><th>Active</th><th>Face</th>
-        <th>Created</th><th>Actions</th>
+        <th>Applicant Name</th>
+        <th>Email</th>
+        <th>Date of Birth</th>
+        <th>Phone</th>
+        <th>Residential Address</th>
+        <th>Gov ID</th>
+        <th>Initial Deposit</th>
+        <th>Date Applied</th>
+        <th>Actions</th>
       </tr>
-      ${users.map(u => `<tr>
-        <td><b>${u.employee_id}</b></td>
-        <td>${u.full_name}</td>
-        <td>${u.email}</td>
-        <td>${badge(u.approved, "Yes", "No")}</td>
-        <td>${badge(u.active, "Active", "Disabled")}</td>
-        <td>${badge(u.face_registered, "Enrolled", "Pending")}</td>
-        <td style="font-size:.75rem;color:#6b7280">${fmtDate(u.created_at)}</td>
+      ${apps.map(app => `<tr>
+        <td><b>${app.full_name}</b></td>
+        <td>${app.email}</td>
+        <td>${app.date_of_birth || '—'}</td>
+        <td>${app.phone_number || '—'}</td>
+        <td>${app.address || '—'}</td>
+        <td><code>${app.government_id || '—'}</code></td>
+        <td><b>₹${(app.initial_deposit || 0).toLocaleString()}</b></td>
+        <td style="font-size:0.75rem;color:var(--muted)">${fmt(app.created_at)}</td>
         <td>
-          <div class="action-btns">
-            ${!u.approved ? `<button class="act act-approve" onclick="approve('${u.employee_id}')">Approve</button>` : ""}
-            ${u.active ? `<button class="act act-disable" onclick="disable('${u.employee_id}')">Disable</button>` : `<button class="act act-approve" onclick="approve('${u.employee_id}')">Enable</button>`}
-            <button class="act act-reset" onclick="resetAccess('${u.employee_id}')">Reset</button>
-            <button class="act act-remove" onclick="removeEmployee('${u.employee_id}')">Remove</button>
-          </div>
+          <button class="act act-approve" onclick="openApproveModal(${app.id}, '${app.full_name.replace(/'/g, "\\'")}')">Approve &amp; Open Account</button>
         </td>
       </tr>`).join("")}
     </table>`;
-  } catch {}
-}
-
-// ──────────────────────────────────────────────────────────────────
-// Create employee
-// ──────────────────────────────────────────────────────────────────
-async function createEmployee() {
-  const id   = document.getElementById("new-emp-id").value.trim();
-  const name = document.getElementById("new-full-name").value.trim();
-  const email= document.getElementById("new-email").value.trim();
-  const pass = document.getElementById("new-password").value;
-
-  if (!id || !name || !email || !pass) { toast("All fields are required", true); return; }
-
-  const d = await apiFetch(
-    `/api/admin/create-employee?employee_id=${enc(id)}&full_name=${enc(name)}&email=${enc(email)}&password=${enc(pass)}`,
-    { method: "POST" }
-  );
-  if (d.success) {
-    toast("Employee " + id + " created successfully");
-    document.getElementById("new-emp-id").value = "";
-    document.getElementById("new-full-name").value = "";
-    document.getElementById("new-email").value = "";
-    document.getElementById("new-password").value = "";
-    loadStats();
-  } else {
-    toast(d.message || "Failed to create employee", true);
+    lucide.createIcons();
+  } catch(e) {
+    wrap.innerHTML = '<div class="empty">Failed to load applications.</div>';
   }
 }
 
-// ──────────────────────────────────────────────────────────────────
-// Employee actions
-// ──────────────────────────────────────────────────────────────────
-async function approve(id) {
-  const d = await apiFetch(`/api/admin/approve-employee?employee_id=${enc(id)}`, { method: "POST" });
-  toast(d.success ? id + " approved" : (d.message || "Failed"), !d.success);
-  loadAllUsers(); loadStats();
-}
-
-async function disable(id) {
-  if (!confirm("Disable " + id + "?")) return;
-  const d = await apiFetch(`/api/admin/disable-employee?employee_id=${enc(id)}`, { method: "POST" });
-  toast(d.success ? id + " disabled" : (d.message || "Failed"), !d.success);
-  loadAllUsers(); loadStats();
-}
-
-async function removeEmployee(id) {
-  if (!confirm("Permanently remove " + id + "? This cannot be undone.")) return;
-  const d = await apiFetch(`/api/admin/remove-employee?employee_id=${enc(id)}`, { method: "POST" });
-  toast(d.success ? id + " removed" : (d.message || "Failed"), !d.success);
-  loadAllUsers(); loadStats();
-}
-
-async function resetAccess(id) {
-  const d = await apiFetch(`/api/admin/reset-access?employee_id=${enc(id)}`, { method: "POST" });
-  toast(d.success ? id + " access reset" : (d.message || "Failed"), !d.success);
-}
-
-// ──────────────────────────────────────────────────────────────────
-// Auth failures
-// ──────────────────────────────────────────────────────────────────
-async function loadFailures() {
-  const wrap = document.getElementById("failures-wrap");
-  try {
-    const rows = await apiFetch("/api/dashboard/recent-failures");
-    if (!rows.length) { wrap.innerHTML = '<div class="empty">No failures recorded.</div>'; return; }
-    wrap.innerHTML = `<table>
-      <tr><th>Employee ID</th><th>Time</th><th>Reason</th></tr>
-      ${rows.map(r => `<tr>
-        <td>${r.user_id}</td>
-        <td>${fmt(r.time)}</td>
-        <td><span class="badge badge-red">${r.reason || r.result}</span></td>
-      </tr>`).join("")}
-    </table>`;
-  } catch {}
-}
-
-// ──────────────────────────────────────────────────────────────────
-// Security audit
-// ──────────────────────────────────────────────────────────────────
-async function loadAudit() {
-  const wrap = document.getElementById("audit-wrap");
-  try {
-    const rows = await apiFetch("/api/dashboard/security-audit");
-    if (!rows.length) { wrap.innerHTML = '<div class="empty">No audit entries.</div>'; return; }
-    wrap.innerHTML = `<table>
-      <tr><th>Employee ID</th><th>Action</th><th>IP Address</th><th>Timestamp</th></tr>
-      ${rows.map(r => `<tr>
-        <td>${r.employee_id}</td>
-        <td><span class="badge ${r.action.includes('SUCCESS') ? 'badge-green' : r.action.includes('FAIL') ? 'badge-red' : 'badge-gray'}">${r.action}</span></td>
-        <td>${r.ip_address || '—'}</td>
-        <td style="font-size:.75rem;color:#6b7280">${fmt(r.timestamp)}</td>
-      </tr>`).join("")}
-    </table>`;
-  } catch {}
-}
-
-// ──────────────────────────────────────────────────────────────────
-// Logout
-// ──────────────────────────────────────────────────────────────────
-async function logout() {
-  const sid = localStorage.getItem("session_id");
-  if (sid) {
-    try { await apiFetch(`/api/user/logout?session_id=${sid}`, { method: "POST" }); } catch {}
-  }
-  localStorage.clear();
-  window.location.href = "/login";
-}
-
-// ──────────────────────────────────────────────────────────────────
-// Toast
-// ──────────────────────────────────────────────────────────────────
-let _toastTimer;
-function toast(msg, isErr = false) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.className   = "show" + (isErr ? " err" : "");
-  clearTimeout(_toastTimer);
-  _toastTimer = setTimeout(() => { el.className = ""; }, 3000);
-}
-
-// ──────────────────────────────────────────────────────────────────
-// Helpers
-// ──────────────────────────────────────────────────────────────────
-function enc(v) { return encodeURIComponent(v); }
-
-function badge(val, yes, no) {
-  return val
-    ? `<span class="badge badge-green">${yes}</span>`
-    : `<span class="badge badge-gray">${no}</span>`;
-}
-
-function fmt(s) {
-  if (!s) return "—";
-  try { return new Date(s).toLocaleString(); } catch { return s; }
-}
-function fmtDate(s) {
-  if (!s) return "—";
-  try { return new Date(s).toLocaleDateString(); } catch { return s; }
-}
-
-// ──────────────────────────────────────────────────────────────────
-// Init
-// ──────────────────────────────────────────────────────────────────
-if (!token()) { window.location.href = "/login"; }
-
-loadStats();
-loadRecentLogins();
-
-// Refresh stats every 15 s
-setInterval(loadStats, 15000);
+async function enable(id){const d=await apiFetch(`/api/admin/approve-employee?employee_id=${enc(id)}`,{method:"POST"});toast(d.success?id+" enabled":(d.message||"Failed"),!d.success);loadAllUsers();loadStats()}
+async function disable(id){if(!confirm("Disable "+id+"?"))return;const d=await apiFetch(`/api/admin/disable-employee?employee_id=${enc(id)}`,{method:"POST"});toast(d.success?id+" disabled":(d.message||"Failed"),!d.success);loadAllUsers();loadStats()}
+async function removeEmployee(id){if(!confirm("Permanently remove "+id+"? This cannot be undone."))return;const d=await apiFetch(`/api/admin/remove-employee?employee_id=${enc(id)}`,{method:"POST"});toast(d.success?id+" removed":(d.message||"Failed"),!d.success);loadAllUsers();loadStats()}
+async function resetAccess(id){const d=await apiFetch(`/api/admin/reset-access?employee_id=${enc(id)}`,{method:"POST"});toast(d.success?id+" access reset":(d.message||"Failed"),!d.success)}
+async function loadFailures(){const wrap=document.getElementById("failures-wrap");try{const rows=await apiFetch("/api/dashboard/recent-failures");if(!rows.length){wrap.innerHTML='<div class="empty">No authentication failures recorded.</div>';return}wrap.innerHTML=`<table><tr><th>Customer ID</th><th>Time</th><th>Reason</th></tr>${rows.map(r=>`<tr><td>${r.user_id}</td><td>${fmt(r.time)}</td><td><span class="badge badge-red">${r.reason||r.result}</span></td></tr>`).join("")}</table>`}catch{}}
+async function loadAudit(){const wrap=document.getElementById("audit-wrap");try{const rows=await apiFetch("/api/dashboard/security-audit");if(!rows.length){wrap.innerHTML='<div class="empty">No audit entries.</div>';return}wrap.innerHTML=`<table><tr><th>Customer ID</th><th>Action</th><th>IP Address</th><th>Timestamp</th></tr>${rows.map(r=>`<tr><td>${r.employee_id}</td><td><span class="badge ${r.action.includes('SUCCESS')?'badge-green':r.action.includes('FAIL')?'badge-red':'badge-gray'}">${r.action}</span></td><td>${r.ip_address||'—'}</td><td style="font-size:0.75rem;color:var(--muted)">${fmt(r.timestamp)}</td></tr>`).join("")}</table>`}catch{}}
+async function logout(){const sid=localStorage.getItem("session_id");if(sid){try{await apiFetch(`/api/user/logout?session_id=${sid}`,{method:"POST"})}catch{}}localStorage.clear();window.location.href="/login"}
+let _toastTimer;function toast(msg,isErr=false){const el=document.getElementById("toast");el.textContent=msg;el.className="show"+(isErr?" err":"");clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>{el.className=""},3000)}
+function enc(v){return encodeURIComponent(v)}
+function badge(val,yes,no){return val?`<span class="badge badge-green">${yes}</span>`:`<span class="badge badge-gray">${no}</span>`}
+function fmt(s){if(!s)return"—";try{return new Date(s).toLocaleString()}catch{return s}}
+function fmtDate(s){if(!s)return"—";try{return new Date(s).toLocaleDateString()}catch{return s}}
+if(!token()){window.location.href="/login"}
+loadStats();loadRecentLogins();setInterval(loadStats,15000);
 </script>
-
 </body>
 </html>

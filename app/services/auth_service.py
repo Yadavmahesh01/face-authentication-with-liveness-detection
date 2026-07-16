@@ -1,302 +1,347 @@
-from sqlalchemy.orm import Session
 from datetime import datetime
+from typing import Optional
+
+from sqlalchemy.orm import Session
+
+from app.core.security import (
+    create_access_token,
+    create_refresh_token,
+)
 
 from app.repositories.auth_repository import AuthRepository
+from app.repositories.user_repository import UserRepository
+
 from app.pipeline.context import PipelineContext
 from app.pipeline.authentication_pipeline import AuthenticationPipeline
-from app.pipeline.stages import (
-PassiveStage,
-ActiveStage,
-RecognitionStage
-)
-
-from app.cv.engine.face_analysis_engine import (
-FaceAnalysisEngine
-)
-
-from app.cv.passive.silent_face_detector import (
-SilentFaceDetector
-)
-
-from app.cv.active.active_pipeline import (
-ActivePipeline
-)
-from app.repositories.user_repository import (
-    UserRepository
-)
-from app.cv.recognition.recognition_pipeline import (
-RecognitionPipeline
-)
-
 from app.pipeline.stage import PipelineStage
+from app.pipeline.stages import (
+    PassiveStage,
+    ActiveStage,
+    RecognitionStage,
+)
+
+from app.cv.engine.face_analysis_engine import FaceAnalysisEngine
+from app.cv.passive.silent_face_detector import SilentFaceDetector
+from app.cv.active.active_pipeline import ActivePipeline
+from app.cv.recognition.recognition_pipeline import RecognitionPipeline
+
 
 class AuthService:
+    """
+    Production Authentication Service
 
+    Responsibilities
+    ----------------
+    1. Validate user
+    2. Build authentication pipeline lazily
+    3. Execute authentication pipeline
+    4. Store authentication logs
+    5. Generate JWT tokens
+    """
 
-  def __init__(self):
+    def __init__(self):
 
-    self.face_engine = FaceAnalysisEngine()
+        # Lazy loaded pipeline
+        self.pipeline: Optional[AuthenticationPipeline] = None
 
-    self.passive_detector = (
-        SilentFaceDetector()
-    )
+    # ---------------------------------------------------------
+    # Lazy Load Authentication Pipeline
+    # ---------------------------------------------------------
 
-    self.active_pipeline = (
-        ActivePipeline()
-    )
+    def get_pipeline(self) -> AuthenticationPipeline:
 
-    self.recognition_pipeline = (
-        RecognitionPipeline()
-    )
+        if self.pipeline is not None:
+            return self.pipeline
 
-    self.passive_stage = (
-        PassiveStage(
-            self.face_engine,
-            self.passive_detector
+        print("=" * 60)
+        print("Loading Authentication Pipeline...")
+        print("=" * 60)
+
+        # -----------------------------
+        # Face Analysis
+        # -----------------------------
+
+        face_engine = FaceAnalysisEngine()
+
+        # -----------------------------
+        # Passive Liveness
+        # -----------------------------
+
+        passive_detector = SilentFaceDetector()
+
+        # -----------------------------
+        # Active Liveness
+        # -----------------------------
+
+        active_pipeline = ActivePipeline()
+
+        # -----------------------------
+        # Face Recognition
+        # -----------------------------
+
+        recognition_pipeline = RecognitionPipeline()
+
+        # -----------------------------
+        # Pipeline Stages
+        # -----------------------------
+
+        passive_stage = PassiveStage(
+            face_engine,
+            passive_detector,
         )
-    )
 
-    self.active_stage = (
-        ActiveStage(
-            self.active_pipeline
+        active_stage = ActiveStage(
+            active_pipeline,
         )
-    )
 
-    self.recognition_stage = (
-        RecognitionStage(
-            self.recognition_pipeline
+        recognition_stage = RecognitionStage(
+            recognition_pipeline,
         )
-    )
 
-    self.pipeline = (
-        AuthenticationPipeline(
-            passive_stage=self.passive_stage,
-            active_stage=self.active_stage,
-            recognition_stage=self.recognition_stage
+        # -----------------------------
+        # Authentication Pipeline
+        # -----------------------------
+
+        self.pipeline = AuthenticationPipeline(
+            passive_stage=passive_stage,
+            active_stage=active_stage,
+            recognition_stage=recognition_stage,
         )
-    )
-    
 
-  def authenticate(
-    self,
-    db: Session,
-    user_id: str,
-    image_bytes: bytes,
-    challenge: str
-):
+        print("=" * 60)
+        print("Authentication Pipeline Loaded")
+        print("=" * 60)
 
-    print(
-        "\n========== AUTH START =========="
-    )
+        return self.pipeline 
 
-    print(
-        "USER =",
-        user_id
-    )
+        # ---------------------------------------------------------
+    # Authenticate User
+    # ---------------------------------------------------------
 
-    print(
-        "CHALLENGE =",
-        challenge
-    )
-    user_repo = UserRepository(db)
+    def authenticate(
+        self,
+        db: Session,
+        user_id: str,
+        image_bytes: bytes,
+        challenge: str,
+    ) -> dict:
 
-    user = user_repo.get_by_employee_id(
-    user_id
-)
+        print("\n" + "=" * 60)
+        print("Authentication Started")
+        print("=" * 60)
 
-    if not user:
+        print(f"User ID   : {user_id}")
+        print(f"Challenge : {challenge}")
 
-        return {
-        "success": False,
-        "message": "User Not Found"
-    }
+        # -------------------------------------------------
+        # Load User
+        # -------------------------------------------------
 
-    if not user.approved:
+        user_repo = UserRepository(db)
 
-        return {
-        "success": False,
-        "message": "User Not Approved"
-    }
+        user = user_repo.get_by_employee_id(user_id)
 
-    if not user.face_registered:
+        if user is None:
 
-        return {
-        "success": False,
-        "message": "Face Not Registered"
-    }
+            return {
+                "success": False,
+                "message": "User not found"
+            }
 
-    if not user.face_registered:
+        # -------------------------------------------------
+        # User Validation
+        # -------------------------------------------------
 
-        return {
-        "success": False,
-        "message": "Inactive User"
-    }
-    context = PipelineContext(
-        user_id=user_id,
-        image_bytes=image_bytes,
-        challenge=challenge
-    )
+        if not user.approved:
 
-    success = (
-        self.pipeline.run(
-            context
+            return {
+                "success": False,
+                "message": "User not approved"
+            }
+
+        if not user.active:
+
+            return {
+                "success": False,
+                "message": "Inactive user"
+            }
+
+        if not user.face_registered:
+
+            return {
+                "success": False,
+                "message": "Face not registered"
+            }
+
+        # -------------------------------------------------
+        # Build Pipeline Context
+        # -------------------------------------------------
+
+        context = PipelineContext(
+
+            user_id=user_id,
+
+            image_bytes=image_bytes,
+
+            challenge=challenge
+
         )
-    )
 
-    result_str = (
-        "SUCCESS"
-        if success
-        else "FAILED"
-    )
+        # -------------------------------------------------
+        # Run Authentication Pipeline
+        # -------------------------------------------------
 
-    reason_str = None
+        pipeline = self.get_pipeline()
 
-    if not success:
+        success = pipeline.run(context)
 
-        if (
-            context.current_stage
-            ==
-            PipelineStage.PASSIVE
-        ):
+        result = "SUCCESS" if success else "FAILED"
 
-            reason_str = (
-                "Passive Liveness Failed"
+        failure_reason = None
+
+        if not success:
+
+            if context.current_stage == PipelineStage.PASSIVE:
+
+                failure_reason = "Passive Liveness Failed"
+
+            elif context.current_stage == PipelineStage.ACTIVE:
+
+                failure_reason = "Active Liveness Failed"
+
+            elif context.current_stage == PipelineStage.RECOGNITION:
+
+                failure_reason = "Face Recognition Failed"
+
+            else:
+
+                failure_reason = "Authentication Failed"
+
+        # -------------------------------------------------
+        # Save Authentication Log
+        # -------------------------------------------------
+
+        repo = AuthRepository(db)
+
+        repo.create_log(
+
+            user_id=user_id,
+
+            result=result,
+
+            reason=failure_reason
+
+        )
+                # -------------------------------------------------
+        # Authentication Successful
+        # -------------------------------------------------
+
+        if success:
+
+            print("\n" + "=" * 60)
+            print("Authentication Successful")
+            print("=" * 60)
+
+            access_token = create_access_token(
+                {
+                    "sub": user.employee_id,
+                    "employee_id": user.employee_id,
+                    "role": user.role,
+                    "redirect": "/dashboard",
+                }
             )
 
-        elif (
-            context.current_stage
-            ==
-            PipelineStage.ACTIVE
-        ):
-
-            reason_str = (
-                "Active Liveness Failed"
+            refresh_token = create_refresh_token(
+                {
+                    "sub": user.employee_id,
+                    "employee_id": user.employee_id,
+                }
             )
 
-        elif (
-            context.current_stage
-            ==
-            PipelineStage.RECOGNITION
-        ):
+            return {
 
-            reason_str = (
-                "Recognition Failed"
-            )
+                "success": True,
 
-        else:
+                "authenticated": True,
 
-            reason_str = (
-                "Authentication Failed"
-            )
+                "access_token": access_token,
 
-    repo = AuthRepository(db)
+                "refresh_token": refresh_token,
 
-    repo.create_log(
-        user_id=user_id,
-        result=result_str,
-        reason=reason_str
-    )
+                "token_type": "Bearer",
 
-    self.save_log(
-        user_id=user_id,
-        result=result_str
-    )
+                "user": {
 
-    if success:
+                    "employee_id": user.employee_id,
 
-        print(
-            "\n======================"
-        )
+                    "role": user.role
 
-        print(
-            "AUTHENTICATION SUCCESS"
-        )
+                }
 
-        print(
-            "======================\n"
-        )
+            }
+
+        # -------------------------------------------------
+        # Authentication Failed
+        # -------------------------------------------------
+
+        stage = "unknown"
+
+        if context.current_stage == PipelineStage.PASSIVE:
+
+            stage = "passive"
+
+        elif context.current_stage == PipelineStage.ACTIVE:
+
+            stage = "active"
+
+        elif context.current_stage == PipelineStage.RECOGNITION:
+
+            stage = "recognition"
+
+        print("\n" + "=" * 60)
+        print("Authentication Failed")
+        print("=" * 60)
+        print(f"Failed Stage : {stage}")
+        print(f"Reason       : {failure_reason}")
 
         return {
 
-            "success": True,
+            "success": False,
 
-            "authenticated": True,
+            "authenticated": False,
 
-            "user_id": user_id,
+            "stage": stage,
 
-            "passive_liveness": True,
+            "message": failure_reason
 
-            "active_liveness": True,
-
-            "recognized": True
         }
 
-    stage_str = "unknown"
+    # ---------------------------------------------------------
+    # Optional File Logger
+    # ---------------------------------------------------------
 
-    if (
-        context.current_stage
-        ==
-        PipelineStage.PASSIVE
-    ):
+    def save_log(
+        self,
+        user_id: str,
+        result: str,
+    ) -> None:
 
-        stage_str = "passive"
+        """
+        Optional text log.
 
-    elif (
-        context.current_stage
-        ==
-        PipelineStage.ACTIVE
-    ):
+        Currently authentication logs are already stored in the database
+        using AuthRepository.create_log().
 
-        stage_str = "active"
+        If you don't need file-based logging,
+        you can safely remove this method.
+        """
 
-    elif (
-        context.current_stage
-        ==
-        PipelineStage.RECOGNITION
-    ):
+        with open(
+            "storage/logs/auth.log",
+            "a",
+            encoding="utf-8",
+        ) as file:
 
-        stage_str = "recognition"
-
-    print(
-        "AUTH FAILED"
-    )
-
-    print(
-        "FAILED STAGE =",
-        stage_str
-    )
-
-    print(
-        "======================\n"
-    )
-
-    return {
-
-        "success": False,
-
-        "stage": stage_str,
-
-        "message": reason_str
-    }
-
-  def save_log(
-    self,
-    user_id,
-    result
-):
-
-    with open(
-        "storage/logs/auth.log",
-        "a",
-        encoding="utf-8"
-    ) as file:
-
-        file.write(
-
-            f"{datetime.now()} | "
-
-            f"{user_id} | "
-
-            f"{result}\n"
-        )
-
+            file.write(
+                f"{datetime.now()} | {user_id} | {result}\n"
+            )

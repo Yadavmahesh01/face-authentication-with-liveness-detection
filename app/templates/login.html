@@ -3,125 +3,371 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Login – Face Auth System</title>
+  <title>Secure Banking Login – Secure Financial Bank</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #f5f6fa;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F8FAFC;
       min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      color: #111827;
+    }
+
+    @media (max-width: 968px) {
+      body { grid-template-columns: 1fr; }
+      .right-panel { display: none; }
+    }
+
+    /* ── Left Panel: Login Form ──────────────────────────────────── */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      background: #FFFFFF;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .brand {
+      margin-bottom: 48px;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
+      color: #FFFFFF;
+    }
+    .brand-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+    }
+    .brand-tagline {
+      font-size: 0.875rem;
+      color: #6B7280;
+      margin-left: 60px;
     }
 
-    .login-wrap {
-      background: #fff;
-      border: 1px solid #e1e4e8;
-      border-radius: 8px;
-      width: 360px;
-      padding: 40px 36px 32px;
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 0.9375rem;
+      color: #6B7280;
+      margin-bottom: 32px;
+      line-height: 1.6;
     }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 28px;
+    .form-group {
+      margin-bottom: 20px;
     }
-    .logo-icon {
-      width: 40px; height: 40px;
-      background: #1a56db;
-      border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 20px;
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
     }
-    .logo-text { font-size: 1rem; font-weight: 700; color: #111; }
-    .logo-sub  { font-size: .75rem; color: #6b7280; }
-
-    h2 { font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 6px; }
-    .sub { font-size: .82rem; color: #6b7280; margin-bottom: 24px; }
-
-    label { display: block; font-size: .82rem; font-weight: 600; color: #374151; margin-bottom: 5px; }
 
     input[type=text], input[type=password] {
       width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: .9rem;
-      color: #111;
-      background: #fff;
-      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      color: #111827;
+      background: #FFFFFF;
       outline: none;
-      transition: border-color .2s;
+      transition: all 0.2s;
+      font-family: inherit;
     }
-    input:focus { border-color: #1a56db; }
+    input:focus {
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
 
-    .btn {
+    .btn-login {
       width: 100%;
-      padding: 10px;
-      background: #1a56db;
-      color: #fff;
+      padding: 13px;
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+      color: #FFFFFF;
       border: none;
-      border-radius: 6px;
-      font-size: .92rem;
+      border-radius: 8px;
+      font-size: 0.9375rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background .2s;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+      margin-top: 8px;
     }
-    .btn:hover { background: #1648c0; }
-    .btn:disabled { background: #9ca3af; cursor: default; }
+    .btn-login:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(30, 58, 138, 0.3);
+    }
+    .btn-login:disabled {
+      background: #9CA3AF;
+      cursor: default;
+      box-shadow: none;
+    }
 
     .error-msg {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #b91c1c;
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: .82rem;
-      margin-bottom: 16px;
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: #B91C1C;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      margin-bottom: 20px;
       display: none;
+      line-height: 1.5;
     }
 
-    .footer-note {
+    .divider {
       text-align: center;
-      font-size: .75rem;
-      color: #9ca3af;
-      margin-top: 20px;
+      font-size: 0.8125rem;
+      color: #9CA3AF;
+      margin: 28px 0 24px;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 42%;
+      height: 1px;
+      background: #E5E7EB;
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    .link-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      text-align: center;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .link-btn:hover {
+      background: #F9FAFB;
+      border-color: #D1D5DB;
+    }
+
+    .security-badges {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 32px;
+    }
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: #6B7280;
+    }
+    .badge i {
+      color: #16A34A;
+    }
+
+    /* ── Right Panel: Illustration ───────────────────────────────── */
+    .right-panel {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .right-panel::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .illustration {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: #FFFFFF;
+    }
+    .illustration h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .illustration p {
+      font-size: 1.0625rem;
+      color: #CBD5E1;
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto 40px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .feature {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: left;
+    }
+    .feature i {
+      color: #3B82F6;
+      margin-bottom: 12px;
+    }
+    .feature h3 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #FFFFFF;
+    }
+    .feature p {
+      font-size: 0.8125rem;
+      color: #CBD5E1;
+      line-height: 1.5;
+      margin: 0;
     }
   </style>
 </head>
 <body>
 
-<div class="login-wrap">
-  <div class="logo">
-    <div class="logo-icon">FA</div>
-    <div>
-      <div class="logo-text">Face Auth System</div>
-      <div class="logo-sub">Secure Biometric Access</div>
+<!-- LEFT: Login Form -->
+<div class="left-panel">
+  <div class="login-box">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-icon">
+          <i data-lucide="shield-check" style="width: 26px; height: 26px;"></i>
+        </div>
+        <div class="brand-name">Secure Financial Bank</div>
+      </div>
+      <div class="brand-tagline">AI-Powered Biometric Banking Platform</div>
+    </div>
+
+    <h1>Secure Banking Login</h1>
+    <p class="subtitle">Access your AI-powered banking workspace securely using password authentication.</p>
+
+    <div class="error-msg" id="err"></div>
+
+    <form onsubmit="event.preventDefault(); login();">
+      <div class="form-group">
+        <label for="employee_id">Customer ID / Email</label>
+        <input type="text" id="employee_id" placeholder="Enter your Customer ID" autocomplete="username" required/>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required/>
+      </div>
+
+      <button type="submit" class="btn-login" id="btn-login">
+        Secure Login
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <a href="/register" class="link-btn">Open New Banking Account</a>
+
+    <div class="security-badges">
+      <div class="badge">
+        <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
+        <span>Encrypted</span>
+      </div>
+      <div class="badge">
+        <i data-lucide="shield" style="width: 14px; height: 14px;"></i>
+        <span>Biometric Verified</span>
+      </div>
+      <div class="badge">
+        <i data-lucide="cpu" style="width: 14px; height: 14px;"></i>
+        <span>AI Powered</span>
+      </div>
     </div>
   </div>
+</div>
 
-  <h2>Sign In</h2>
-  <p class="sub">Enter your employee credentials to continue.</p>
+<!-- RIGHT: Illustration -->
+<div class="right-panel">
+  <div class="illustration">
+    <h2>Next-Generation Banking Security</h2>
+    <p>Experience enterprise-grade biometric authentication powered by artificial intelligence and advanced computer vision</p>
 
-  <div class="error-msg" id="err"></div>
-
-  <label for="employee_id">Employee ID</label>
-  <input type="text" id="employee_id" placeholder="e.g. EMP001" autocomplete="username"/>
-
-  <label for="password">Password</label>
-  <input type="password" id="password" placeholder="Password" autocomplete="current-password"
-         onkeydown="if(event.key==='Enter') login()"/>
-
-  <button class="btn" id="btn-login" onclick="login()">Sign In</button>
-
-  <div class="footer-note">Contact your administrator if you cannot log in.</div>
+    <div class="features">
+      <div class="feature">
+        <i data-lucide="scan-face" style="width: 32px; height: 32px;"></i>
+        <h3>Face Recognition</h3>
+        <p>Biometric authentication with passive & active liveness detection</p>
+      </div>
+      <div class="feature">
+        <i data-lucide="brain" style="width: 32px; height: 32px;"></i>
+        <h3>AI Intelligence</h3>
+        <p>RAG-powered chatbot for financial document analysis</p>
+      </div>
+      <div class="feature">
+        <i data-lucide="shield-check" style="width: 32px; height: 32px;"></i>
+        <h3>Secure Storage</h3>
+        <p>Encrypted embeddings with JWT-based session management</p>
+      </div>
+      <div class="feature">
+        <i data-lucide="zap" style="width: 32px; height: 32px;"></i>
+        <h3>Real-Time Verification</h3>
+        <p>WebSocket-powered live authentication pipeline</p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
+// Initialize Lucide icons
+lucide.createIcons();
+
 async function login() {
   const btn = document.getElementById("btn-login");
   const errEl = document.getElementById("err");
@@ -131,35 +377,36 @@ async function login() {
   errEl.style.display = "none";
 
   if (!emp || !pwd) {
-    errEl.textContent = "Please enter your Employee ID and password.";
+    errEl.textContent = "Please enter your Customer ID and password.";
     errEl.style.display = "block";
     return;
   }
 
   btn.disabled = true;
-  btn.textContent = "Signing in…";
+  btn.textContent = "Authenticating…";
 
   try {
     const res  = await fetch(`/api/user/login?employee_id=${encodeURIComponent(emp)}&password=${encodeURIComponent(pwd)}`, { method: "POST" });
     const data = await res.json();
 
     if (data.success) {
+      // Backend uses employee_id - store it but don't show the term to users
       localStorage.setItem("jwt", data.token);
       localStorage.setItem("employee_id", emp);
       localStorage.setItem("session_id", data.session_id);
       localStorage.setItem("role", data.role || "employee");
       window.location.href = data.redirect || (data.role === "admin" ? "/admin" : "/webcam-auth");
     } else {
-      errEl.textContent = data.message || "Login failed.";
+      errEl.textContent = data.message || "Authentication failed. Please check your credentials.";
       errEl.style.display = "block";
       btn.disabled = false;
-      btn.textContent = "Sign In";
+      btn.textContent = "Secure Login";
     }
   } catch (e) {
-    errEl.textContent = "Connection error. Please try again.";
+    errEl.textContent = "Connection error. Please check your network and try again.";
     errEl.style.display = "block";
     btn.disabled = false;
-    btn.textContent = "Sign In";
+    btn.textContent = "Secure Login";
   }
 }
 </script>

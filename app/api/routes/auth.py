@@ -1,6 +1,7 @@
 from fastapi import APIRouter, File, UploadFile, Depends
 from sqlalchemy.orm import Session
 from app.core.database import get_db
+from app.core.auth import get_current_user
 from app.services.auth_service import AuthService
 from app.cv.active.challenge_manager import (
     ChallengeManager
@@ -15,10 +16,15 @@ service = None
 
 @router.post("/login")
 async def login(
-    user_id: str,
+
     challenge: str,
+
     image: UploadFile = File(...),
-    db: Session = Depends(get_db)
+
+    db: Session = Depends(get_db),
+
+    current_user = Depends(get_current_user)
+
 ):
     global service
     if service is None:
@@ -26,21 +32,31 @@ async def login(
 
     image_bytes = await image.read()
     return service.authenticate(
-        db,
-        user_id,
-        image_bytes,
-        challenge
-    )
 
+    db,
+
+    current_user.employee_id,
+
+    image_bytes,
+
+    challenge
+
+)
 @router.post(
     "/authenticate"
 )
 async def authenticate(
-    user_id: str,
+
     challenge_id: str,
+
     challenge: str,
+
     image: UploadFile = File(...),
-    db: Session = Depends(get_db)
+
+    db: Session = Depends(get_db),
+
+    current_user = Depends(get_current_user)
+
 ):
 
     global service
@@ -61,8 +77,13 @@ async def authenticate(
     challenge_manager.remove_challenge(challenge_id)
 
     return service.authenticate(
+
     db,
-    user_id,
+
+    current_user.employee_id,
+
     image_bytes,
+
     challenge
+
 )

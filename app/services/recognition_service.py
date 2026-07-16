@@ -1,239 +1,276 @@
 from pathlib import Path
+from typing import Optional
 
 import cv2
 import numpy as np
+from sqlalchemy.orm import Session
 
-from app.cv.engine.face_analysis_engine import (
-    FaceAnalysisEngine
-)
-
-from app.cv.recognition.recognition_pipeline import (
-    RecognitionPipeline
-)
-
-from app.repositories.user_repository import (
-    UserRepository
-)
-
-from app.repositories.face_profile_repository import (
-    FaceProfileRepository
-)
+from app.cv.engine.face_analysis_engine import FaceAnalysisEngine
+from app.cv.recognition.recognition_pipeline import RecognitionPipeline
+from app.repositories.user_repository import UserRepository
+from app.repositories.face_profile_repository import FaceProfileRepository
 
 
 class RecognitionService:
 
+
     def __init__(self):
 
-        self.face_engine = (
-            FaceAnalysisEngine()
-        )
         print("REGISTER SERVICE STARTED")
-        self.pipeline = (
-            RecognitionPipeline()
-        )
 
-        self.embeddings_dir = (
-            Path(
-                "storage/embeddings/faces"
-            )
-        )
+        # Lazy loaded
+        self.face_engine = None
+        self.pipeline = None
 
-        self.embeddings_dir.mkdir(
+        self.faces_dir = Path("storage/faces")
+
+        self.faces_dir.mkdir(
+
             parents=True,
+
             exist_ok=True
+
         )
 
-    def register_face(
+        # ---------------------------------------------------------
+    # Lazy Loading Helpers
+    # ---------------------------------------------------------
+
+    def get_face_engine(self):
+
+        if self.face_engine is None:
+
+            print("Loading FaceAnalysisEngine...")
+
+            self.face_engine = FaceAnalysisEngine()
+
+        return self.face_engine
+
+
+    def get_pipeline(self):
+
+        if self.pipeline is None:
+
+            print("Loading RecognitionPipeline...")
+
+            self.pipeline = RecognitionPipeline()
+
+        return self.pipeline    
+
+    # ----------------------------------------------------------------
+    # Public methods
+    # ----------------------------------------------------------------
+
+    def compute_embedding(self, image_bytes: bytes) -> Optional[bytes]:
+        """Compute face embedding bytes from raw image bytes."""
+        image = np.frombuffer(image_bytes, np.uint8)
+        frame = cv2.imdecode(image, cv2.IMREAD_COLOR)
+        if frame is None:
+            return None
+
+        face_engine = self.get_face_engine()
+        face_data = face_engine.analyze(frame)
+        if not face_data.face_detected:
+            return None
+
+        pipeline = self.get_pipeline()
+        embedding = pipeline.create_embedding(face_data.face_crop)
+        if embedding is None:
+            return None
+
+        return embedding.astype(np.float32).tobytes()
+
+    def register_face(self, db, user_id: str, image_bytes: bytes) -> dict:
+        """Register face from enroll page (after login). Requires approval."""
+        return self._save_face_embedding(db, user_id, image_bytes, require_approved=True)
+
+    def register_face_unapproved(self, db, user_id: str, image_bytes: bytes) -> dict:
+        """
+        Register face during self-signup before admin approval.
+        Skips the approved check so the embedding is stored immediately.
+        """
+        return self._save_face_embedding(db, user_id, image_bytes, require_approved=False)
+
+    def verify_face(
     self,
-    db,
+    db: Session,
     user_id: str,
     image_bytes: bytes
-):
-     print("STEP 1")
+) -> dict:
 
-     image = np.frombuffer(
+      user_repo = UserRepository(db)
+
+      user = user_repo.get_by_employee_id(
+        user_id
+    )
+
+      if (not user or not user.face_embedding):
+        return {
+            "success": False,
+            "message": "No embedding found"
+        }
+
+      try:
+          stored_embedding = np.frombuffer(
+        user.face_embedding,
+        dtype=np.float32
+      )
+      except (ValueError, TypeError) as e:
+          return {
+              "success": False,
+              "message": f"Failed to load stored embedding: {str(e)}"
+          }
+
+      # Validate embedding shape and size
+      EXPECTED_EMBEDDING_SIZE = 512  # Face embedding dimension
+      if stored_embedding.size != EXPECTED_EMBEDDING_SIZE:
+          return {
+              "success": False,
+              "message": f"Invalid embedding size: expected {EXPECTED_EMBEDDING_SIZE}, got {stored_embedding.size}"
+          }
+
+      if stored_embedding.dtype != np.float32:
+          return {
+              "success": False,
+              "message": f"Invalid embedding dtype: expected float32, got {stored_embedding.dtype}"
+          }
+
+      if stored_embedding.size == 0:
+
+         return {
+
+        "success": False,
+
+        "message": "Stored face embedding is invalid."
+
+    }
+
+      image = np.frombuffer(
         image_bytes,
         np.uint8
     )
 
-     print("STEP 2")
-
-     frame = cv2.imdecode(
+      frame = cv2.imdecode(
         image,
         cv2.IMREAD_COLOR
     )
 
-     print("STEP 3")
+      if frame is None:
+        return {
+            "success": False,
+            "message": "Could not decode image"
+        }
 
-     face_data = self.face_engine.analyze(
-        frame
-    )
+      face_engine = self.get_face_engine()
 
-     print("STEP 4")
+      face_data = face_engine.analyze(frame)
 
-     if not face_data.face_detected:
-        print("NO FACE")
+      if not face_data.face_detected:
         return {
             "success": False,
             "message": "No face detected"
         }
-     user_repo = UserRepository(db)
 
-     user = user_repo.get_by_employee_id(user_id)
+      pipeline = self.get_pipeline()
 
-     if not user:
-
-        return {
-        "success": False,
-        "message": "Employee Not Found"
-    }
-
-     if not user.approved:
-
-         return {
-        "success": False,
-        "message": "Employee Not Approved"
-    }
-     embedding = self.pipeline.create_embedding(
+      result = pipeline.verify(
+        stored_embedding,
         face_data.face_crop
     )
-
-     print("STEP 5")
-
-     if embedding is None:
-        print("EMBEDDING FAILED")
+      if result["matched"]:
         return {
-            "success": False,
-            "message": "Encoding failed"
-        }
+        "success": True,
 
-     print("STEP 6")
+        "matched": True,
 
-     # Check existing slots and store cyclic rollover
-     path_1 = self.embeddings_dir / f"{user_id}_1.npy"
-     path_2 = self.embeddings_dir / f"{user_id}_2.npy"
-     path_3 = self.embeddings_dir / f"{user_id}_3.npy"
-     old_path = self.embeddings_dir / f"{user_id}.npy"
+        "message":
 
-     if old_path.exists():
-         if not path_1.exists():
-             old_path.rename(path_1)
-         else:
-             old_path.unlink()
+        "Identity verified."
+    } 
+      return {
 
-     if not path_1.exists():
-         save_path = path_1
-     elif not path_2.exists():
-         save_path = path_2
-     elif not path_3.exists():
-         save_path = path_3
-     else:
-         if path_1.exists():
-             path_1.unlink()
-         path_2.rename(path_1)
-         path_3.rename(path_2)
-         save_path = path_3
+    "success": False,
 
-     np.save(
-         save_path,
-         embedding
-     )
+    "matched": False,
 
-     face_repo = FaceProfileRepository(db)
+    "message":
 
-     existing_profile = (
-     face_repo.get_by_employee_id(
-        user_id
-    )
-)
+    "Face did not match."
 
-     if existing_profile:
+}
 
-       face_repo.update_path(
+    # ----------------------------------------------------------------
+    # Internal helpers
+    # ----------------------------------------------------------------
 
-        user_id,
-
-        str(save_path)
-    )
-
-     else:
-
-       face_repo.create(
-
-        employee_id=user_id,
-
-        embedding_path=str(save_path)
-    )
-     user_repo.mark_face_registered(
-    user_id
-)
-     print("STEP 7")
-
-     return {
-        "success": True
-    }
-    def verify_face(
+    def _save_face_embedding(
         self,
+        db: Session,
         user_id: str,
-        image_bytes: bytes
-    ):
+        image_bytes: bytes,
+        require_approved: bool = True,
+    ) -> dict:
+        print("SAVE FACE EMBEDDING")
+        # Decode image
+        image = np.frombuffer(image_bytes, np.uint8)
+        frame = cv2.imdecode(image, cv2.IMREAD_COLOR)
+        if frame is None:
+            return {"success": False, "message": "Could not decode image"}
 
-        embeddings = []
-        old_path = self.embeddings_dir / f"{user_id}.npy"
-        if old_path.exists():
-            embeddings.append(np.load(old_path))
+        # Detect face
+        face_engine = self.get_face_engine()
 
-        for i in (1, 2, 3):
-            path = self.embeddings_dir / f"{user_id}_{i}.npy"
-            if path.exists():
-                embeddings.append(np.load(path))
-
-        if not embeddings:
-            return {
-                "success": False,
-                "message": "User embedding not found"
-            }
-
-        image = np.frombuffer(
-            image_bytes,
-            np.uint8
-        )
-
-        frame = cv2.imdecode(
-            image,
-            cv2.IMREAD_COLOR
-        )
-
-        face_data = (
-            self.face_engine.analyze(
-                frame
-            )
-        )
-
+        face_data = face_engine.analyze(frame)
         if not face_data.face_detected:
+            return {"success": False, "message": "No face detected in the photo"}
 
+        # User checks
+        user_repo = UserRepository(db)
+        user = user_repo.get_by_employee_id(user_id)
+        if not user:
+            return {"success": False, "message": "Employee not found"}
+
+        if require_approved and not user.approved:
+            return {"success": False, "message": "Employee not approved"}
+
+        # Extract embedding FIRST (before saving image or committing)
+        pipeline = self.get_pipeline()
+        embedding = pipeline.create_embedding(face_data.face_crop)
+
+        if embedding is None:
             return {
                 "success": False,
-                "message": "No face detected"
+                "message": "Face encoding failed — ensure your face is clearly visible"
             }
 
-        matched = False
-        min_distance = float('inf')
-        best_result = {"matched": False, "distance": 1.0}
+        print(type(embedding))
+        print(embedding.shape)
+        print(embedding.dtype)
 
-        for stored_emb in embeddings:
-            res = self.pipeline.verify(
-                stored_emb,
-                face_data.face_crop
-            )
-            if res.get("matched", False):
-                matched = True
-            dist = res.get("distance", 1.0)
-            if dist < min_distance:
-                min_distance = dist
-                best_result = res
+        # Save image and check return value
+        image_path = self.faces_dir / f"{user_id}.jpg"
+        success = cv2.imwrite(str(image_path), frame)
+        if not success:
+            return {
+                "success": False,
+                "message": "Failed to save face image (disk full or permission denied)"
+            }
+
+        # Update user and commit in single transaction with error handling
+        try:
+            user.image_path = str(image_path)
+            user.face_embedding = embedding.astype(np.float32).tobytes()
+            if require_approved:
+                user.face_registered = True
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            return {
+                "success": False,
+                "message": f"Database error: {str(e)}"
+            }
 
         return {
             "success": True,
-            **best_result
+            "message": "Face registered successfully."
         }

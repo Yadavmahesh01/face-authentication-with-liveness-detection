@@ -3,6 +3,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from app.api.routes.auth import router as auth_router
 from app.api.routes.recognition import router as recognition_router
+from app.api.routes.enroll_face import router as enroll_face_router
 from app.api.routes.liveness import router as liveness_router
 from app.api.routes.webcam_auth import (
     router as webcam_auth_router
@@ -31,6 +32,10 @@ from app.api.routes.session import (
     router as session_router
 )
 
+from app.api.routes.health import (
+    router as health_router
+)
+
 from app.api.routes.user import (
     router as user_router
 )
@@ -42,10 +47,18 @@ from fastapi.staticfiles import (
 from fastapi.templating import (
     Jinja2Templates
 )
+from app.core.schema import init_database
 
 app = FastAPI(
     title="Face Authentication System"
 )
+
+
+@app.on_event("startup")
+def startup():
+    init_database()
+
+from app.api.routes import banking
 
 app.mount(
     "/static",
@@ -118,6 +131,22 @@ def enroll_page(
 
 
 @app.get(
+    "/register",
+    response_class=HTMLResponse
+)
+def register_page(
+    request: Request
+):
+
+    return templates.TemplateResponse(
+        "register.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get(
     "/webcam-auth",
     response_class=HTMLResponse
 )
@@ -133,6 +162,12 @@ def webcam_auth_page(
     )
 
 app.include_router(
+    health_router,
+    prefix="/api/health",
+    tags=["Health"]
+)
+
+app.include_router(
     auth_router,
     prefix="/api/auth",
     tags=["Authentication"]
@@ -142,6 +177,12 @@ app.include_router(
     recognition_router,
     prefix="/api/recognition",
     tags=["Recognition"]
+)
+
+app.include_router(
+    enroll_face_router,
+    prefix="/api/enroll",
+    tags=["Enrollment & Recognition"]
 )
 
 app.include_router(
@@ -205,3 +246,9 @@ app.include_router(
     prefix="/api/ws-auth",
     tags=["WebSocket Authentication"]
 )
+# banking routes started from here 
+app.include_router(
+    banking.router
+)
+
+

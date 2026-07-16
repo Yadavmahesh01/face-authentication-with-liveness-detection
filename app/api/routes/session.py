@@ -4,6 +4,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.dependencies import admin_required
 
 from app.repositories.login_session_repository import (
     LoginSessionRepository
@@ -14,6 +15,8 @@ router = APIRouter()
 
 @router.get("/all")
 def get_all_sessions(
+
+    admin=Depends(admin_required),
 
     db: Session = Depends(get_db)
 

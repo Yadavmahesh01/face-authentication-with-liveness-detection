@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Face Enrollment – Face Auth System</title>
+  <title>Biometric Registration – Secure Financial Bank</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -138,7 +138,7 @@
 <body>
 
 <nav>
-  <div class="nav-logo">Face Auth System</div>
+  <div class="nav-logo">Secure Financial Bank</div>
   <div class="nav-right">
     <span class="emp-badge" id="nav-emp"></span>
     <button class="btn-link" onclick="logout()">Sign Out</button>
@@ -186,24 +186,47 @@
 <canvas id="canvas" style="display:none"></canvas>
 
 <script>
-const empId = localStorage.getItem("employee_id") || "";
-const token  = localStorage.getItem("jwt") || "";
+const token = (localStorage.getItem("jwt") || localStorage.getItem("token") || "").trim();
+const empId = (localStorage.getItem("employee_id") || "").trim();
 
-document.getElementById("nav-emp").textContent = empId;
+document.getElementById("nav-emp").textContent = empId || "Authenticated";
 
 if (!token) window.location.href = "/login";
 
 const video = document.getElementById("video");
+
+checkEnrollmentStatus();
 
 navigator.mediaDevices
   .getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" } })
   .then(stream => { video.srcObject = stream; })
   .catch(e => { showStatus("Camera error: " + e.message, true); });
 
+async function checkEnrollmentStatus() {
+  try {
+    const res = await fetch("/api/user/profile", {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    if (res.status === 401 || res.status === 403) {
+      localStorage.clear();
+      window.location.href = "/login";
+      return;
+    }
+
+    const data = await res.json();
+    if (data.success && data.face_registered) {
+      window.location.href = "/webcam-auth";
+    }
+  } catch (e) {
+    showStatus("Could not verify enrollment status. You can still register your face.", true);
+  }
+}
+
 async function registerFace() {
   const btn = document.getElementById("btn-register");
   btn.disabled = true;
-  btn.textContent = "Registering…";
+  btn.textContent = "Registering...";
 
   const canvas = document.getElementById("canvas");
   canvas.width  = video.videoWidth  || 640;
@@ -215,21 +238,29 @@ async function registerFace() {
   form.append("image", blob, "face.jpg");
 
   try {
-    const res = await fetch(`/api/recognition/register?user_id=${encodeURIComponent(empId)}`, {
+    const res = await fetch("/api/enroll/enroll", {
       method: "POST",
-      headers: { "Authorization": "Bearer " + token },
-      body: form,
+      headers: {
+        Authorization: "Bearer " + token
+      },
+      body: form
     });
+
+    if (res.status === 401 || res.status === 403) {
+      localStorage.clear();
+      window.location.href = "/login";
+      return;
+    }
+
     const data = await res.json();
 
     if (data.success) {
-      showStatus("Face registered successfully! Redirecting to authentication…", false);
-      document.getElementById("s2").classList.remove("active");
-      document.getElementById("s2").classList.add("done");
-      document.getElementById("s3").classList.add("active");
-      setTimeout(() => { window.location.href = "/webcam-auth"; }, 1800);
+      showStatus(data.message || "Face registered. Starting authentication...", false);
+      setTimeout(() => {
+        window.location.href = data.redirect || "/webcam-auth";
+      }, 1000);
     } else {
-      showStatus(data.message || "Registration failed. Please try again.", true);
+      showStatus(data.message || "Face registration failed. Please try again.", true);
       btn.disabled = false;
       btn.textContent = "Capture & Register Face";
     }

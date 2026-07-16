@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Open Banking Account – Secure Financial Bank</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #F8FAFC;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 20px;
+      color: #111827;
+    }
+    .wrap {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 520px;
+      padding: 40px 36px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .brand-tagline { font-size: 0.8125rem; color: #6B7280; }
+    h2 { font-size: 1.75rem; font-weight: 700; color: #0F172A; margin-bottom: 8px; }
+    .sub { font-size: 0.9375rem; color: #6B7280; margin-bottom: 28px; line-height: 1.6; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], input[type=tel] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      color: #111827;
+      background: #FFFFFF;
+      margin-bottom: 16px;
+      outline: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08); }
+    .hint { font-size: 0.8125rem; color: #9CA3AF; margin-top: -12px; margin-bottom: 16px; }
+    .face-section {
+      border: 1.5px solid #E5E7EB;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      background: #F9FAFB;
+    }
+    .face-section-title {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .face-section-sub { font-size: 0.8125rem; color: #6B7280; margin-bottom: 16px; line-height: 1.5; }
+    .face-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .face-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #6B7280;
+      cursor: pointer;
+      background: #FFFFFF;
+      transition: all 0.2s;
+    }
+    .face-tab.active { border-color: #2563EB; background: #EFF6FF; color: #2563EB; }
+    #webcam-panel { display: block; }
+    #upload-panel { display: none; }
+    .video-box { border-radius: 8px; overflow: hidden; background: #000; margin-bottom: 12px; }
+    video { width: 100%; display: block; max-height: 280px; object-fit: cover; }
+    .capture-btn {
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .capture-btn:hover { transform: translateY(-1px); }
+    .upload-area {
+      border: 2px dashed #D1D5DB;
+      border-radius: 8px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #FFFFFF;
+    }
+    .upload-area:hover { border-color: #2563EB; }
+    .upload-area input { display: none; }
+    .upload-area-icon { margin-bottom: 12px; color: #9CA3AF; }
+    .upload-area-text { font-size: 0.875rem; color: #6B7280; }
+    .upload-area-text b { color: #2563EB; font-weight: 600; }
+    #preview-wrap { display: none; margin-top: 16px; text-align: center; }
+    #preview-wrap img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #16A34A;
+      margin-bottom: 8px;
+    }
+    #preview-wrap .preview-label {
+      font-size: 0.8125rem;
+      color: #16A34A;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    #preview-wrap .change-link { font-size: 0.8125rem; color: #6B7280; text-decoration: underline; cursor: pointer; }
+    .alert { border-radius: 8px; padding: 12px 16px; font-size: 0.875rem; margin-bottom: 20px; display: none; }
+    .alert-error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #B91C1C; }
+    .alert-success { background: #F0FDF4; border: 1px solid #86EFAC; color: #15803D; }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { background: #9CA3AF; cursor: default; transform: none; }
+    .divider {
+      text-align: center;
+      font-size: 0.8125rem;
+      color: #9CA3AF;
+      margin: 24px 0 20px;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 42%;
+      height: 1px;
+      background: #E5E7EB;
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+    .link-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      text-align: center;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .link-btn:hover { background: #F9FAFB; }
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 20px;
+      font-size: 0.8125rem;
+      color: #1E3A8A;
+      line-height: 1.5;
+    }
+    .security-note i { color: #2563EB; flex-shrink: 0; margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-icon">
+      <i data-lucide="shield-check" style="width: 24px; height: 24px;"></i>
+    </div>
+    <div>
+      <div class="brand-name">Secure Financial Bank</div>
+      <div class="brand-tagline">AI-Powered Biometric Banking</div>
+    </div>
+  </div>
+  <h2>Open New Banking Account</h2>
+  <p class="sub">Complete the form below to create your secure banking account with biometric authentication.</p>
+  <div class="alert alert-error" id="err"></div>
+  <div class="alert alert-success" id="ok"></div>
+  <div id="form-area">
+    <label for="full_name">Full Legal Name</label>
+    <input type="text" id="full_name" placeholder="Aarav Sharma" autocomplete="name"/>
+    <label for="email">Email Address</label>
+    <input type="email" id="email" placeholder="aarav@email.in" autocomplete="email"/>
+    <label for="date_of_birth">Date of Birth</label>
+    <input type="date" id="date_of_birth"/>
+    <label for="phone_number">Phone Number</label>
+    <input type="tel" id="phone_number" placeholder="+91 98765 43210"/>
+    <label for="address">Residential Address</label>
+    <input type="text" id="address" placeholder="12, Barakhamba Road, Connaught Place, New Delhi - 110001"/>
+    <label for="government_id">Aadhaar Card Number (12 digits)</label>
+    <input type="text" id="government_id" placeholder="e.g. 1234 5678 9012"/>
+    <label for="initial_deposit">Initial Deposit Amount (₹ INR)</label>
+    <input type="number" id="initial_deposit" min="0" placeholder="e.g. 10000" value="0"/>
+    <label for="password">Create Password</label>
+    <input type="password" id="password" placeholder="At least 6 characters" autocomplete="new-password"/>
+    <label for="confirm">Confirm Password</label>
+    <input type="password" id="confirm" placeholder="Repeat password" autocomplete="new-password"/>
+    <div class="face-section">
+      <div class="face-section-title">
+        <i data-lucide="scan-face" style="width: 18px; height: 18px;"></i>
+        Biometric Registration (Required)
+      </div>
+      <div class="face-section-sub">
+        Your facial biometric profile will be securely encrypted and used exclusively for identity verification.
+      </div>
+      <div class="face-tabs">
+        <div class="face-tab active" id="tab-cam" onclick="switchFaceTab('cam')">Use Webcam</div>
+        <div class="face-tab" id="tab-upload" onclick="switchFaceTab('upload')">Upload Photo</div>
+      </div>
+      <div id="webcam-panel">
+        <div class="video-box">
+          <video id="video" autoplay playsinline muted></video>
+        </div>
+        <button class="capture-btn" onclick="capturePhoto()">Capture Biometric Photo</button>
+      </div>
+      <div id="upload-panel">
+        <div class="upload-area" onclick="document.getElementById('file-input').click()">
+          <input type="file" id="file-input" accept="image/*" onchange="handleFileUpload(event)"/>
+          <div class="upload-area-icon">
+            <i data-lucide="image" style="width: 40px; height: 40px;"></i>
+          </div>
+          <div class="upload-area-text">
+            Click to browse or drag &amp; drop<br/><b>JPG, PNG, WEBP</b> – max 5 MB
+          </div>
+        </div>
+      </div>
+      <div id="preview-wrap">
+        <img id="preview-img" src="" alt="Preview"/>
+        <div class="preview-label">
+          <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+          Photo Captured
+        </div>
+        <span class="change-link" onclick="resetPhoto()">Change photo</span>
+      </div>
+    </div>
+    <button class="btn" id="btn-submit" onclick="doRegister()">Create Secure Account</button>
+  </div>
+  <div class="divider">or</div>
+  <a class="link-btn" href="/login">Sign in to existing account</a>
+  <div class="security-note">
+    <i data-lucide="shield" style="width: 18px; height: 18px;"></i>
+    <div><strong>Verification Required:</strong> Your account will be reviewed by our security team before activation.</div>
+  </div>
+</div>
+<canvas id="canvas" style="display:none"></canvas>
+<script>
+lucide.createIcons();
+let capturedBlob=null,stream=null,activeTab="cam";
+const video=document.getElementById("video");
+async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:"user"}});video.srcObject=stream}catch(e){document.getElementById("webcam-panel").innerHTML=`<p style="font-size:0.875rem;color:#B91C1C;padding:12px;text-align:center;background:#FEF2F2;border-radius:8px;">Camera not available: ${e.message}. Please use upload.</p>`;switchFaceTab("upload")}}
+startCamera();
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function switchFaceTab(tab){activeTab=tab;document.getElementById("tab-cam").classList.toggle("active",tab==="cam");document.getElementById("tab-upload").classList.toggle("active",tab==="upload");document.getElementById("webcam-panel").style.display=tab==="cam"?"block":"none";document.getElementById("upload-panel").style.display=tab==="upload"?"block":"none";if(tab==="cam")startCamera();else stopCamera();resetPhoto();lucide.createIcons()}
+function capturePhoto(){const canvas=document.getElementById("canvas");canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||480;canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{capturedBlob=blob;showPreview(URL.createObjectURL(blob));stopCamera()},"image/jpeg",0.92)}
+function handleFileUpload(e){const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024){showErr("Image must be smaller than 5 MB.");return}capturedBlob=file;showPreview(URL.createObjectURL(file))}
+function showPreview(url){document.getElementById("preview-img").src=url;document.getElementById("preview-wrap").style.display="block";document.getElementById("webcam-panel").style.display="none";document.getElementById("upload-panel").style.display="none";lucide.createIcons()}
+function resetPhoto(){capturedBlob=null;document.getElementById("preview-wrap").style.display="none";document.getElementById("webcam-panel").style.display=activeTab==="cam"?"block":"none";document.getElementById("upload-panel").style.display=activeTab==="upload"?"block":"none";if(activeTab==="cam"&&!stream)startCamera();const fi=document.getElementById("file-input");if(fi)fi.value=""}
+async function doRegister(){const btn=document.getElementById("btn-submit");const errEl=document.getElementById("err");const okEl=document.getElementById("ok");errEl.style.display="none";okEl.style.display="none";const name=document.getElementById("full_name").value.trim();const email=document.getElementById("email").value.trim();const dob=document.getElementById("date_of_birth").value;const phone=document.getElementById("phone_number").value.trim();const addr=document.getElementById("address").value.trim();const govId=document.getElementById("government_id").value.trim().replace(/\s/g, "");const deposit=parseInt(document.getElementById("initial_deposit").value||"0");const pass=document.getElementById("password").value;const confirm=document.getElementById("confirm").value;if(!name||!email||!dob||!phone||!addr||!govId||!pass||!confirm){showErr("All fields are required.");return}if(!/^\d{12}$/.test(govId)){showErr("Please enter a valid 12-digit Aadhaar Card number.");return}if(pass!==confirm){showErr("Passwords do not match.");return}if(pass.length<6){showErr("Password must be at least 6 characters.");return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr("Please enter a valid email address.");return}if(!capturedBlob){showErr("Please capture or upload your biometric photo.");return}btn.disabled=true;btn.textContent="Creating Account…";try{const form=new FormData();form.append("face_image",capturedBlob,"face.jpg");const url=`/api/user/register?full_name=${enc(name)}&email=${enc(email)}&password=${enc(pass)}&date_of_birth=${enc(dob)}&phone_number=${enc(phone)}&address=${enc(addr)}&government_id=${enc(govId)}&initial_deposit=${deposit}`;const res=await fetch(url,{method:"POST",body:form});const data=await res.json();if(data.success){document.getElementById("form-area").style.display="none";okEl.innerHTML="<strong>Account Application Submitted Successfully!</strong><br/>"+"Your application is pending security verification. You will receive your Customer ID and Account Number upon approval.";okEl.style.display="block";btn.style.display="none";stopCamera()}else{showErr(data.message||"Account registration failed. Please try again.");btn.disabled=false;btn.textContent="Create Secure Account"}}catch(e){showErr("Network error. Please check your connection.");btn.disabled=false;btn.textContent="Create Secure Account"}}
+function showErr(msg){const el=document.getElementById("err");el.textContent=msg;el.style.display="block"}
+function enc(v){return encodeURIComponent(v)}
+</script>
+</body>
+</html>

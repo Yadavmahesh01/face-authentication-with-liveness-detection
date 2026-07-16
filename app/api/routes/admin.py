@@ -30,7 +30,7 @@ def create_employee(
         password_hash=hash_password(password),
         role="employee",
         approved=False,
-        active=False,
+        active=True,
         face_registered=False,
     )
     repo.create(user)
@@ -45,6 +45,10 @@ def approve_employee(
 ):
     repo = UserRepository(db)
     user = repo.approve_user(employee_id)
+        # If the user already has a face embedding (from self‑enrollment), mark as registered
+    if user and user.face_embedding:
+            user.face_registered = True
+            db.commit()
     if not user:
         return {"success": False, "message": "Employee not found"}
     return {"success": True, "employee_id": employee_id}
@@ -138,3 +142,47 @@ def all_users(
         for u in users
         if u.role != "admin"
     ]
+
+@router.get("/pending-applications")
+def pending_applications(admin=Depends(admin_required), db: Session = Depends(get_db)):
+    """Return list of pending account applications."""
+    repo = UserRepository(db)
+    apps = repo.get_pending_applications()
+    return [
+        {
+            "id": app.id,
+            "employee_id": app.employee_id,
+            "full_name": app.full_name,
+            "email": app.email,
+            "initial_deposit": app.initial_deposit,
+            "date_of_birth": str(app.date_of_birth.date()) if app.date_of_birth else None,
+            "phone_number": app.phone_number,
+            "address": app.address,
+            "government_id": app.government_id,
+            "created_at": str(app.created_at),
+            "status": app.status,
+        }
+        for app in apps
+    ]
+
+
+@router.post("/approve-application")
+def approve_application(
+    application_id: int,
+    customer_id: str,
+    account_number: str,
+    admin=Depends(admin_required),
+    db: Session = Depends(get_db)
+):
+    """Admin approves an application; uses provided account number & customer ID, creates User."""
+    repo = UserRepository(db)
+    user = repo.approve_application(application_id, customer_id=customer_id, account_number=account_number)
+    if not user:
+        raise HTTPException(status_code=404, detail="Application not found or already processed")
+    return {
+        "success": True,
+        "employee_id": user.employee_id,
+        "account_number": user.account_number,
+        "customer_id": user.customer_id,
+    }
+

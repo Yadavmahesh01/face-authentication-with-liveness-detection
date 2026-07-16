@@ -5,7 +5,7 @@ In-memory store for WebSocket authentication sessions.
 
 Each session tracks:
   user_id               – employee ID (set after init message)
-  stage                 – "PASSIVE" | "ACTIVE" | "RECOGNITION" | "DONE" | "FAILED"
+  stage                 - "PASSIVE" | "ACTIVE" | "RECOGNITION" | "DONE" | "FAILED"
   challenges            – list of 3 challenge strings
   current_challenge_idx – index into challenges list
   completed_challenges  – challenges that have been passed
@@ -49,6 +49,7 @@ class WsSession:
         self.user_id: Optional[str] = None
 
         # Current pipeline stage
+        # PASSIVE -> ACTIVE -> RECOGNITION -> DONE (or FAILED at any point)
         self.stage: str = "PASSIVE"
 
         # Active challenge tracking

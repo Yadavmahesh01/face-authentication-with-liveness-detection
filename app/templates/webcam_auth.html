@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Face Authentication – Face Auth System</title>
+  <title>Secure Identity Verification – Secure Financial Bank</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -167,7 +167,7 @@
 <body>
 
 <nav>
-  <div class="nav-logo">Face Auth System</div>
+  <div class="nav-logo">Secure Financial Bank</div>
   <div class="nav-right">
     <span class="emp-badge" id="nav-emp"></span>
     <button class="btn-link" onclick="logout()">Sign Out</button>
@@ -280,6 +280,29 @@ const token  = (localStorage.getItem("jwt") || localStorage.getItem("token") || 
 document.getElementById("nav-emp").textContent = empId;
 if (!token) window.location.href = "/login";
 
+checkFaceRegistration();
+
+async function checkFaceRegistration() {
+  try {
+    const res = await fetch("/api/user/profile", {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    if (res.status === 401 || res.status === 403) {
+      localStorage.clear();
+      window.location.href = "/login";
+      return;
+    }
+
+    const data = await res.json();
+    if (data.success && data.role !== "admin" && !data.face_registered) {
+      window.location.href = "/enroll";
+    }
+  } catch (e) {
+    setMsg("Could not verify face registration status.", true);
+  }
+}
+
 // ── Log ──────────────────────────────────────────────────────────
 function log(msg) {
   const t = new Date().toLocaleTimeString("en-GB",{hour12:false});
@@ -332,7 +355,21 @@ async function startAuth() {
   ws = new WebSocket(url);
   ws.binaryType = "arraybuffer";
 
-  ws.onopen = () => { log("WS open"); ws.send(JSON.stringify({action:"init", user_id:empId})); };
+  ws.onopen = () => {
+
+    log("WS open");
+
+    ws.send(
+
+        JSON.stringify({
+
+            action:"init"
+
+        })
+
+    );
+
+};
 
   ws.onmessage = e => {
     if (typeof e.data === "string") {
@@ -362,7 +399,7 @@ function stopAuth() {
 
 function retryAuth() {
   if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({action:"restart", user_id:empId}));
+    ws.send(JSON.stringify({action:"restart"}));
     resultBox.style.display = "none";
     btnRetry.style.display = "none";
     btnStop.style.display = "inline-flex";
@@ -463,7 +500,8 @@ function applyDone(s) {
   setMsg("Redirecting in 2 seconds…");
   // Employees go to their own page, admins to admin dashboard
   const role = localStorage.getItem("role") || "employee";
-  setTimeout(() => { window.location.href = role === "admin" ? "/admin" : "/enroll"; }, 2000);
+  setTimeout(() => {if (role === "admin") {window.location.href = "/admin";}else {window.location.href = "/dashboard";}
+}, 1500);
 }
 
 function applyFailed(s) {
