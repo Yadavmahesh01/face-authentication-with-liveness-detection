@@ -1,348 +1,221 @@
-<div align="center">
+# Face Authentication & Banking Assistant System
 
-# Face Authentication System
-
-### Production-Grade Biometric Authentication Platform
-
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![WebSocket](https://img.shields.io/badge/WebSocket-Real--Time-4A90D9?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)
-[![MediaPipe](https://img.shields.io/badge/MediaPipe-Face_Landmarks-0F9D58?style=for-the-badge&logo=google&logoColor=white)](https://mediapipe.dev)
-[![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
-[![JWT](https://img.shields.io/badge/JWT-Authentication-F7B731?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Production_Ready-brightgreen?style=for-the-badge)]()
-
-<br/>
-
-> **A zero-password, real-time biometric authentication system combining passive anti-spoofing, active liveness detection, and facial recognition — delivered entirely through the browser via WebSocket.**
-
-<br/>
-
-[Live Demo](#demo) · [Quick Start](#installation-guide) · [API Docs](#api-documentation) · [Architecture](#system-architecture) · [Contributing](#contributing-guide)
-
-</div>
-
----
+A browser-based, passwordless biometric authentication platform combined with an intelligent banking assistant. The system uses real-time video frame streaming over WebSockets to run server-side passive anti-spoofing and randomized active gesture challenges before verifying user identity. Once authenticated, users gain access to a mock banking portal featuring PDF statement uploads and a retrieval-augmented generation (RAG) transaction chatbot.
 
 ## Table of Contents
 
-| # | Section |
-|---|---------|
-| 1 | [Project Overview](#project-overview) |
-| 2 | [Problem Statement](#problem-statement) |
-| 3 | [Solution Overview](#solution-overview) |
-| 4 | [Key Features](#key-features) |
-| 5 | [Real World Use Cases](#real-world-use-cases) |
-| 6 | [System Architecture](#system-architecture) |
-| 7 | [Complete Workflow](#complete-workflow) |
-| 8 | [Technical Architecture](#technical-architecture) |
-| 9 | [Technology Stack](#technology-stack) |
-| 10 | [AI Models Used](#ai-models-used) |
-| 11 | [Database Design](#database-design) |
-| 12 | [Authentication Flow](#authentication-flow) |
-| 13 | [Computer Vision Pipeline](#computer-vision-pipeline) |
-| 14 | [Security Features](#security-features) |
-| 15 | [Installation Guide](#installation-guide) |
-| 16 | [API Documentation](#api-documentation) |
-| 17 | [Performance Optimizations](#performance-optimizations) |
-| 18 | [Future Enhancements](#future-enhancements) |
-| 19 | [Challenges Faced](#challenges-faced) |
-| 20 | [Resume Highlights](#resume-highlights) |
-| 21 | [Contributing Guide](#contributing-guide) |
-| 22 | [Author Information](#author-information) |
+- [Project Overview](#project-overview)
+- [Problem Statement](#problem-statement)
+- [Solution](#solution)
+- [Key Features](#key-features)
+- [Project Architecture](#project-architecture)
+- [End-to-End Workflow](#end-to-end-workflow)
+- [Folder Structure](#folder-structure)
+- [Technology Stack](#technology-stack)
+- [Installation](#installation)
+- [Environment Variables](#environment-variables)
+- [Running the Project](#running-the-project)
+- [API Documentation](#api-documentation)
+- [Database Design](#database-design)
+- [AI/ML Pipeline](#aiml-pipeline)
+- [Project Flow Diagram](#project-flow-diagram)
+- [Security](#security)
+- [Logging](#logging)
+- [Error Handling](#error-handling)
+- [Testing](#testing)
+- [Performance](#performance)
+- [Deployment](#deployment)
+- [Future Improvements](#future-improvements)
+- [Contributing](#contributing)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
 
 ---
 
 ## Project Overview
 
-The **Face Authentication System** is a production-grade, browser-based biometric identity verification platform. It replaces traditional password-based authentication with a three-stage computer vision pipeline that runs entirely in the browser using WebSocket for real-time frame streaming.
+This repository houses a secure biometric application providing passwordless web access. It uses standard webcams and streams image frames directly to a FastAPI backend over a persistent WebSocket connection. Rather than relying on simple client-side checks, all calculations—including passive liveness, gesture evaluation, and face matching—are managed on the server. Once the system approves the user's liveness and identity, it issues a secure JSON Web Token (JWT) that unlocks personal banking functions. Users can then view transactions, deposit funds, transfer balances, upload bank statement PDFs, and query details using an AI chatbot that reads their statement history. 
 
-The system is designed for enterprise workforce management — enabling organizations to authenticate employees using nothing but their face and a standard webcam, with built-in anti-spoofing that rejects printed photos, phone screens, and video replay attacks.
-
-### At a Glance
-
-| Property | Value |
-|----------|-------|
-| **Type** | Biometric Authentication System |
-| **Transport** | WebSocket (real-time, binary frames) |
-| **Backend** | Python 3.11 + FastAPI |
-| **CV Engine** | MediaPipe Face Landmarker (478 landmarks) |
-| **Anti-Spoofing** | Silent Face Anti-Spoofing (MiniFASNet) |
-| **Recognition** | Face embedding + cosine similarity |
-| **Auth** | JWT (HS256, 8-hour expiry) |
-| **Database** | SQLite via SQLAlchemy ORM |
-| **Lines of Code** | ~4,000+ |
-| **Test Files** | 15 dedicated test modules |
+To simplify hosting on serverless runtimes like Vercel, the platform includes a mock mode toggle. When active, it bypasses binary heavy dependencies like PyTorch and sentence-transformers, allowing easy demonstration without losing web application usability.
 
 ---
 
 ## Problem Statement
 
-Traditional authentication systems suffer from three compounding problems:
+Traditional authentication approaches rely on passwords that users easily forget, reuse, or leak. While modern biometric options exist, they are often locked to physical devices (such as Apple FaceID or Windows Hello) and are hard to integrate into generic, web-based business portals.
 
-1. **Password fatigue** — employees forget, reuse, or share passwords, creating critical security gaps.
-2. **Spoofing vulnerability** — simple photo-based face unlock systems can be bypassed with a printed photograph or a phone screen showing a recorded video.
-3. **Passive-only liveness** — single-frame anti-spoofing can be fooled by high-quality 3D masks or photos; no system challenges the user to prove they are alive and present.
+Simple face unlock systems are also highly vulnerable to presentation attacks. An attacker can easily spoof them by showing a printed photograph, running a pre-recorded video on a phone screen, or wearing a printed mask. Furthermore, typical browser-based solutions that verify identity on the client side are vulnerable to tampering, as users can intercept and mock successful responses.
 
-Existing commercial solutions (Windows Hello, Face ID) are device-locked. There is no open, browser-based, multi-stage liveness authentication system suitable for enterprise workforce management that is deployable on any network device.
+Finally, standard document-level chatbots often suffer from mathematical hallucinations when reading financial data. A typical vector database retrieval pattern might retrieve unrelated sections or cut off key transactions, returning inaccurate calculations for queries like "How much did I spend on groceries last month?".
 
 ---
 
-## Solution Overview
+## Solution
 
-This system solves all three problems in a single, unified pipeline:
+We resolve these issues with a server-side biometric pipeline and a hybrid database-driven RAG architecture:
 
-```
-No Passwords  +  Multi-Stage Liveness  +  Real-Time WebSocket  =  Unbreakable Browser Auth
-```
-
-- **Stage 1 — Passive Liveness**: Silent Face Anti-Spoofing (MiniFASNet) analyses texture, reflection, and depth cues across 10 frames. Spoof attacks are detected and rejected within 5 frames if 80%+ are fake.
-- **Stage 2 — Active Liveness**: Three randomly selected challenges (Blink, Smile, Turn Left, Turn Right, Nod) verify that a real, live person is present. All verification happens server-side — the browser cannot fake a pass.
-- **Stage 3 — Face Recognition**: ArcFace/face_recognition embeddings are compared against stored templates using cosine similarity, confirming identity.
+* **Server-Authorized WebSockets**: The client browser functions strictly as a video capture and rendering layer, sending raw JPEG frames every 100ms. All verification logic runs on the backend.
+* **Passive Anti-Spoofing**: A multi-scale CNN (MiniFASNet) trained on Silent-Face-Anti-Spoofing databases detects texture, depth, and reflection differences between live faces and 2D media.
+* **Randomized Active Challenges**: The server sends a sequence of three random gesture challenges (e.g. BLINK, SMILE, TURN_LEFT, TURN_RIGHT, NOD). The backend evaluates a sliding history of landmarker coordinates to prevent playback loops.
+* **Biometric Identity Matching**: Once liveness is verified, the server extracts a 128-dimensional embedding from the live crop and performs cosine matching against the template saved during enrollment.
+* **Hybrid RAG Chatbot**: For transaction queries, the chatbot checks database tables directly when total transactions are small (<= 150), ensuring 100% mathematical accuracy. For larger transaction counts, the chatbot seamlessly falls back to a FAISS vector index using BGE-small text embeddings.
 
 ---
 
 ## Key Features
 
-### Core Authentication
-- **Zero-Password Authentication** — employees authenticate using only their face
-- **Real-Time WebSocket Pipeline** — browser sends JPEG frames every 100ms; server streams state updates back
-- **Three-Stage Verification** — passive liveness → active challenges → face recognition must all pass in sequence
-- **Server-Side Decision Making** — all pass/fail logic is on the backend; frontend is a pure display layer
+### 1. Biometric Authentication & Liveness Checking
+* **Zero-Password Login**: Authenticate securely using only a web camera.
+* **Real-time Streaming**: JPEG frames are streamed over WebSockets every 100ms.
+* **Dual-Model Passive Liveness**: Parallel evaluation using scale 2.7x and 4.0x MiniFASNet models to detect printed pictures and digital screen playback.
+* **Robust Active Challenges**: Verification of eye blink, smile, head turns, and head nods. Thresholds are normalised against inter-eye distances to support varying camera resolutions and face distances.
+* **Instant Verification**: Face template matching using a distance threshold (default 0.6) via dlib-backed face encodings.
 
-### Anti-Spoofing (Passive Liveness)
-- **Silent Face Anti-Spoofing** — MiniFASNet multi-scale CNN analyses facial texture, micro-reflections, and depth cues
-- **Multi-Model Fusion** — two models (scale 2.7 and 4.0) run in parallel; outputs are averaged for higher accuracy
-- **Early Spoof Detection** — after just 5 frames, if 80%+ are classified fake, session fails immediately
-- **Full Evaluation** — after 10 frames, requires 70%+ real-face ratio to pass
-- **Real-Time Feedback** — browser displays live frame counts (real/fake) and spoof ratio with a colour-coded progress bar
+### 2. Banking Dashboard & RAG Assistant
+* **Personal Portal**: View balances, transactions, and account details.
+* **Smart PDF Extraction**: Automatically parses digital PDFs natively using PyPDF. Automatically detects scanned document uploads and runs OCR using EasyOCR to extract text.
+* **LLM Statement Parsing**: Calls Groq's Llama-3.1 API with structured JSON responses to parse raw statement text into standard database transaction schemas.
+* **Deterministic RAG Routing**: Bypasses vector lookups when reading small statements (<= 150 transactions), compiling the complete transaction database ledger into the prompt for absolute mathematical accuracy.
+* **Semantic Retrieval Fallback**: Queries a local FAISS index with BGE-small-en-v1.5 embeddings for large statements, retrieving the top 8 matches.
 
-### Active Liveness (Challenge-Response)
-- **5 Challenge Types** — BLINK, SMILE, TURN_LEFT, TURN_RIGHT, NOD
-- **3 Random Challenges Per Session** — randomly sampled, unpredictable sequence
-- **Normalised Detection** — all thresholds are expressed as ratios of inter-eye distance, making detection resolution-independent
-- **Frame History Verification** — challenges are verified against accumulated frame buffers, not single snapshots
-- **15-Second Timeout** — each challenge must be completed within 15 seconds
-- **Consecutive Frame Requirements** — BLINK needs 3 consecutive closed-eye frames; SMILE needs 8 sustained frames
-
-### Admin Control Panel
-- Create, approve, disable, and remove employees
-- Reset locked/failed login attempts
-- Live dashboard with 7 real-time statistics
-- Authentication log viewer (successes and failures)
-- Security audit trail (all login/logout events with IP addresses)
-- Role-based access control (admin vs employee, enforced server-side)
-
-### Security
-- **JWT Bearer tokens** — HS256 signed, 8-hour expiry
-- **Account lockout** — 5 failed attempts triggers 15-minute lockout
-- **bcrypt password hashing** — with salt, industry-standard
-- **WebSocket JWT auth** — token validated before connection accepted (close code 4001 on failure)
-- **Admin guard middleware** — all sensitive endpoints require `admin_required` dependency
+### 3. Portal Control & Admin Operations
+* **Account Request Flow**: Users submit detailed KYC profiles and initial face enrollment. Admins review pending profiles, generate official bank account numbers/customer IDs, and approve users.
+* **Account Lockouts**: If a user tries conventional password fallback login, 5 failed attempts trigger a 15-minute lockout. Admins can manually unlock accounts.
+* **Security Logs**: Session logs and audit trails track logins, logouts, actions, and client IP addresses.
 
 ---
 
-## Real World Use Cases
+## Project Architecture
 
-| Industry | Use Case |
-|----------|----------|
-| **Enterprise** | Employee clock-in and workstation access without passwords |
-| **Healthcare** | Nurse/doctor station login at shared terminals |
-| **Banking** | Teller and back-office staff authentication at branch terminals |
-| **Education** | Exam proctoring — verify student identity before online tests |
-| **Government** | Secure access to classified data terminals |
-| **Retail** | POS terminal login and cash-drawer access control |
-| **Data Centers** | Server room access verification |
-| **Remote Work** | VPN and sensitive-resource access for distributed teams |
+```
+                                      +---------------------------------------------+
+                                      |                Web Browser                  |
+                                      |  (Webcam frame capture & Canvas rendering)  |
+                                      +-------+-----------------------------^-------+
+                                              |                             |
+                                      JPEG frames (100ms)               State updates
+                                              |                             |
+                                      +-------v-----------------------------+-------+
+                                      |             FastAPI Server                  |
+                                      |          (WS Stream Endpoint)               |
+                                      +-------+-----------------------------^-------+
+                                              |                             |
+                                       Extract Frames                  Return JWT Token
+                                              |                             |
+                                      +-------v-----------------------------+-------+
+                                      |         Active Session Manager              |
+                                      |           (WsSession Manager)               |
+                                      +-------+-----------------------------^-------+
+                                              |                             |
+                                              |       [Phase 1]             |
+                                              +----> Passive Liveness       |
+                                              |      (MiniFASNet V1/V2)     |
+                                              |                             |
+                                              |       [Phase 2]             |
+                                              +----> Active Challenges      |
+                                              |      (Blink, Nod, Smile)    |
+                                              |                             |
+                                              |       [Phase 3]             |
+                                              +----> Face Verification      |
+                                                     (dlib 128D Cosine)     |
+                                                                            |
+                                                                  If authenticated successfully
+                                                                            |
+                                                                    +-------v-------+
+                                                                    | Banking Portal|
+                                                                    +-------+-------+
+                                                                            |
+                              +--------------------+------------------------+-----------------------+
+                              |                    |                                                |
+                      PDF Statement Upload   RAG Chatbot Queries                              Admin Controls
+                              |                    |                                                |
+                      +-------v-------+    +-------v--------------------+                   +-------v-------+
+                      | PyPDF/EasyOCR |    | Hybrid Routing             |                   | Admin Services|
+                      +-------+-------+    | (Ledger Context Generator) |                   +-------+-------+
+                              |            +-------+------------+-------+                           |
+                      +-------v-------+            |            |                                   |
+                      | Groq Parser   |      If <= 150 txs   If > 150 txs                    +------v-------+
+                      +-------+-------+            |            |                            | CRUD, Reset  |
+                              |            +-------v-------+  +-v-------------+              | Lockouts     |
+                      +-------v-------+    | SQL DB Query  |  | FAISS Index   |              +------+-------+
+                      | Database Save |    +-------+-------+  +-------+-------+                     |
+                      +---------------+            |                  |                             |
+                                                   +--------+---------+                             |
+                                                            |                                       |
+                                                    +-------v-------+                               |
+                                                    | Groq Llama QA |                               |
+                                                    +-------+-------+                               |
+                                                            |                                       |
+                                                    +-------v---------------------------------------v-------+
+                                                    |                     SQLite Database                   |
+                                                    |     (Users, App Records, Logs, Statements, TXs)      |
+                                                    +-------------------------------------------------------+
+```
+
+1. **Frontend**: The browser requests permissions to the user webcam. It captures frames every 100ms and draws them onto a canvas. The canvas is converted to binary JPEG bytes and streamed over a secure WebSocket connection `/api/ws-auth/stream?token=<JWT>`.
+2. **API Layer**: FastAPI routes incoming WebSocket traffic to `ws_auth.py`. If the JWT token inside the query parameters is invalid or expired, the connection is instantly rejected with code 4001. 
+3. **Business Logic**: WsSession maintains the current authentication phase for each socket connection. The frames are dispatched using `asyncio.get_event_loop().run_in_executor()` to run CPU-bound computer vision models in a separate thread pool.
+4. **Services**:
+   * `FaceAnalysisEngine` extracts facial landmarks from each frame using a MediaPipe task model.
+   * `SilentFaceDetector` performs texture analysis to verify passive liveness.
+   * `FrameActiveVerifier` processes a rolling history of landmarks to confirm blinks, head turns, smiles, or nods.
+   * `RecognitionPipeline` compares the live face encoding to the user's stored database embedding.
+5. **Database**: SQLAlchemy provides transaction wrappers to an SQLite instance. It stores application records, approved user profiles, transactions, and audit logs.
+6. **External APIs**: Groq's API is used to parse raw bank statements into structured JSON objects and to generate RAG responses from banking context.
+7. **Storage**: The filesystem acts as local storage for uploaded statement PDFs (`storage/statements/`), face images (`storage/faces/`), and FAISS search indices (`storage/vectors/faiss/`).
+8. **Response**: If all stages pass, the socket sends a `DONE` stage update containing a redirect path. The browser redirects the user to the banking dashboard.
 
 ---
 
-## System Architecture
+## End-to-End Workflow
 
-```mermaid
-graph TB
-    subgraph Browser["Browser Client"]
-        A[Webcam] --> B[Canvas Capture 100ms]
-        B --> C[JPEG Binary Frame]
-    end
+1. **User Enrollment**
+   * The user opens the `/register` page and enters their personal profile details (KYC details: date of birth, phone, address, government ID).
+   * The registration page initializes the webcam, captures a clean snapshot, and calls `POST /api/user/register`.
+   * The backend validates that the email and application are unique. It processes the face image to ensure a face is detected and computes a 128D embedding.
+   * The backend saves the profile details and face embedding in the `applications` table, setting the status to `pending`. The raw image is saved to `storage/faces/pending_{id}.jpg`.
 
-    subgraph WebSocket["WebSocket Layer"]
-        C -->|Binary| D[ws://host/api/ws-auth/stream?token=JWT]
-    end
+2. **Admin Review**
+   * The administrator logs into the `/admin` portal (protected by JWT authentication and an `admin_required` check).
+   * The admin queries `GET /api/admin/pending-applications` to view the list of pending applications.
+   * The admin reviews the profile and clicks "Approve", supplying a generated `customer_id` and a unique `account_number`.
+   * The backend transitions the application status to `approved`, creates a corresponding entry in the `users` table, copies the face embedding, and saves the user.
 
-    subgraph FastAPI["FastAPI Backend"]
-        D --> E[JWT Validation]
-        E --> F[WsSession State Machine]
-        F --> G{Current Stage?}
-    end
+3. **Authentication Handshake**
+   * The user visits the `/login` page and types their Employee ID. The page queries `GET /api/user/dashboard-access` to verify that their account is approved, active, and contains a registered face.
+   * If valid, the client opens a WebSocket connection to `ws://host/api/ws-auth/stream?token=<temp_jwt>`.
 
-    subgraph CV["Computer Vision Pipeline"]
-        G -->|PASSIVE| H[FaceAnalysisEngine\nMediaPipe 478 Landmarks]
-        H --> I[SilentFaceDetector\nMiniFASNet Multi-Scale]
-        I --> J{Spoof Check\n5-10 Frames}
+4. **Passive Liveness Check (Silent Anti-Spoofing)**
+   * The browser starts sending binary JPEG frames to the backend. The backend transitions the session stage to `PASSIVE`.
+   * The backend runs the frame through `SilentFaceDetector`. It uses RetinaFace to identify the face bounding box and crops multi-scale patches (2.7x and 4.0x).
+   * These patches are processed by MiniFASNet models to compute real vs. spoof probabilities.
+   * *Spoof check*: If at least 5 frames are analyzed and 80% or more are classified as fake, the session fails immediately.
+   * *Success check*: Once 10 frames are collected with at least 70% classified as real, the session moves to the `ACTIVE` stage.
 
-        G -->|ACTIVE| K[Frame Buffer\ndeque max 50]
-        K --> L[FrameActiveVerifier]
-        L --> M[BlinkDetector\nEAR Ratio]
-        L --> N[SmileDetector\nMouth/Eye Ratio]
-        L --> O[HeadTurnDetector\nNose Displacement]
-        L --> P[NodDetector\nVertical Displacement]
+5. **Active Liveness Check (Gesture Challenges)**
+   * The server selects 3 random gesture challenges (e.g. `BLINK`, `SMILE`, `TURN_RIGHT`) and sends the first challenge to the client.
+   * The browser displays the challenge to the user.
+   * As the user performs the action, the backend analyzes landmarker history in the rolling frame buffer:
+     * `BLINK`: Looks for 3 frames where the Eye Aspect Ratio (EAR) falls below the closed-eye threshold.
+     * `SMILE`: Monitors the mouth-width to eye-distance ratio to verify a smile.
+     * `TURN_LEFT`/`TURN_RIGHT`/`NOD`: Checks if the nose coordinates shift by more than 20% of the inter-eye distance relative to the initial nose coordinates.
+   * The user must complete each challenge within 15 seconds. If a timeout occurs, the stage shifts to `FAILED`. Once all 3 challenges pass, the session moves to the `RECOGNITION` stage.
 
-        G -->|RECOGNITION| Q[FaceEncoder\nEmbedding Generation]
-        Q --> R[FaceMatcher\nCosine Similarity]
-        R --> S[(Stored Embeddings\n.npy files)]
-    end
+6. **Identity Matching**
+   * The backend takes the final frame and extracts a 128-dimensional face embedding using `face_recognition` (dlib).
+   * It loads the approved user's embedding from the database and calculates the cosine distance between the two vectors.
+   * If the distance is less than 0.6, the match is successful. The backend changes the session state to `DONE` and sends the dashboard URL.
 
-    subgraph DB["Database Layer"]
-        T[(SQLite\nSQLAlchemy ORM)]
-        T --- U[users]
-        T --- V[auth_logs]
-        T --- W[login_sessions]
-        T --- X[security_audits]
-        T --- Y[face_profiles]
-    end
+7. **Dashboard Interaction**
+   * The browser client intercepts the `DONE` state and redirects the user to `/dashboard`.
+   * The dashboard queries `/api/user/profile` and displays banking options, transaction lists, and balances.
 
-    J -->|PASS| K
-    J -->|FAIL| Z[stage: FAILED]
-    M & N & O & P -->|All 3 Pass| Q
-    R -->|matched=True| AA[stage: DONE\nJWT Issued]
-    R -->|matched=False| Z
-    AA --> DB
-    Z --> DB
-```
-
----
-
-## Complete Workflow
-
-### User Flow
-
-```mermaid
-sequenceDiagram
-    actor E as Employee
-    participant B as Browser
-    participant API as FastAPI
-    participant CV as CV Pipeline
-    participant DB as SQLite
-
-    E->>B: Open /login
-    B->>API: POST /api/user/login
-    API->>DB: Verify credentials + role
-    DB-->>API: User record
-    API-->>B: JWT token + redirect=/enroll
-    B->>B: Store jwt, employee_id, role
-
-    E->>B: Open /enroll
-    B->>B: Start webcam
-    E->>B: Click "Register Face"
-    B->>API: POST /api/recognition/register
-    API->>CV: Extract face embedding
-    CV-->>API: .npy embedding
-    API->>DB: face_registered=True
-    API-->>B: success=True → redirect=/webcam-auth
-
-    E->>B: Open /webcam-auth
-    B->>API: WS /api/ws-auth/stream?token=JWT
-    API-->>B: {"stage":"INIT","session_id":"..."}
-    B->>API: {"action":"init","user_id":"EMP001"}
-    API-->>B: {"stage":"PASSIVE"}
-
-    loop Every 100ms
-        B->>API: [JPEG binary frame]
-        API->>CV: FaceAnalysis + SilentFace
-        API-->>B: {"stage":"PASSIVE","passive_progress":{...}}
-    end
-
-    API-->>B: {"stage":"ACTIVE","challenge":"BLINK"}
-
-    loop 3 Active Challenges
-        B->>API: [JPEG binary frames]
-        API->>CV: FrameActiveVerifier
-        API-->>B: {"stage":"ACTIVE","challenge":"NOD",...}
-    end
-
-    API-->>B: {"stage":"RECOGNITION"}
-    B->>API: [JPEG binary frame]
-    API->>CV: FaceMatcher cosine similarity
-    API-->>B: {"stage":"DONE","success":true}
-    B->>DB: Log authentication
-    B->>B: Redirect to dashboard
-```
-
-### Admin Flow
-
-```mermaid
-sequenceDiagram
-    actor A as Admin
-    participant B as Browser
-    participant API as FastAPI
-    participant DB as SQLite
-
-    A->>B: Open /login (admin credentials)
-    B->>API: POST /api/user/login
-    API-->>B: JWT + redirect=/admin
-
-    A->>B: Open /admin dashboard
-    B->>API: GET /api/dashboard/summary [Bearer JWT]
-    API->>DB: COUNT users, auth_logs, sessions
-    DB-->>API: Aggregated stats
-    API-->>B: {total_users, approved, active, ...}
-
-    A->>B: Create Employee tab
-    A->>B: Fill form + click Create
-    B->>API: POST /api/admin/create-employee [Bearer JWT]
-    API->>DB: INSERT user (approved=False)
-    API-->>B: {success: true}
-
-    A->>B: Click Approve on pending employee
-    B->>API: POST /api/admin/approve-employee [Bearer JWT]
-    API->>DB: UPDATE approved=True, active=True
-    API-->>B: {success: true}
-
-    Note over A,DB: Employee can now log in and enroll face
-```
-
----
-
-## Technical Architecture
-
-### Design Patterns Used
-
-| Pattern | Where Applied | Why |
-|---------|--------------|-----|
-| **State Machine** | `WsSession` — PASSIVE → ACTIVE → RECOGNITION → DONE/FAILED | Enforces strict pipeline ordering; prevents stage-skipping |
-| **Repository Pattern** | All DB access via `*Repository` classes | Decouples business logic from persistence layer |
-| **Service Layer** | `WsAuthService`, `UserService`, `AdminService` | Single responsibility; testable in isolation |
-| **Dependency Injection** | FastAPI `Depends()` for DB sessions and auth guards | Clean inversion of control; easy to mock |
-| **Pipeline Pattern** | `AuthenticationPipeline` with `BaseStage` stages | Each CV stage is independently composable and replaceable |
-| **Observer/Event** | WebSocket binary message loop | Decoupled frame producer (browser) from frame consumer (server) |
-| **Strategy Pattern** | `FrameActiveVerifier` dispatches to per-challenge strategies | Each challenge algorithm is independently swappable |
-
-### Request Lifecycle
-
-```mermaid
-sequenceDiagram
-    participant Browser
-    participant WebSocket
-    participant FastAPI
-    participant ThreadPool
-    participant CV
-    participant Session
-
-    Browser->>WebSocket: Binary JPEG (100ms interval)
-    WebSocket->>FastAPI: websocket.receive()
-    FastAPI->>ThreadPool: run_in_executor(service.process_frame)
-    Note over ThreadPool: CPU-bound CV work off event loop
-    ThreadPool->>CV: FaceAnalysisEngine.analyze()
-    CV-->>ThreadPool: FaceData (landmarks, nose, eyes, crop)
-    ThreadPool->>Session: update frame_buffer, counters
-    Session-->>ThreadPool: current stage + state
-    ThreadPool-->>FastAPI: state dict
-    FastAPI->>WebSocket: send_json(state)
-    WebSocket-->>Browser: JSON state update
-    Browser->>Browser: Update UI based on stage
-```
+8. **RAG Pipeline Execution**
+   * The user uploads a bank statement PDF. The system processes the file to extract text (using native parsing first, falling back to OCR if scanned).
+   * The raw text is sent to Groq's Llama model to format the statement details into a structured JSON structure, which is then parsed and saved to the database.
+   * The transaction rows are saved to the database. The text is split into chunks, embedded using BGE-small, and indexed in a FAISS vector database.
+   * When the user asks a question via `/api/bank/chat`, the backend retrieves relevant statement data (using the database ledger if transactions <= 150, or FAISS if > 150).
+   * The context is combined with the user's question and processed by the Groq LLM to return an accurate response.
 
 ---
 
@@ -350,955 +223,630 @@ sequenceDiagram
 
 ```
 face_auth_system/
-│
-├── app/                              # Main application package
-│   ├── api/
-│   │   └── routes/                   # All FastAPI route handlers
-│   │       ├── admin.py              # Admin CRUD endpoints (admin_required)
-│   │       ├── auth.py               # Legacy auth endpoints
-│   │       ├── dashboard.py          # Analytics endpoints (admin_required)
-│   │       ├── frame_stream.py       # Frame buffer endpoint
-│   │       ├── liveness.py           # Passive/active liveness HTTP endpoints
-│   │       ├── pages.py              # HTML page routes
-│   │       ├── recognition.py        # Face registration endpoint
-│   │       ├── session.py            # Session management
-│   │       ├── user.py               # Login / logout
-│   │       ├── webcam_auth.py        # Legacy webcam auth
-│   │       └── ws_auth.py            # WebSocket auth endpoint (primary)
-│   │
-│   ├── core/
-│   │   ├── config.py                 # Pydantic settings from .env
-│   │   ├── database.py               # SQLAlchemy engine + session
-│   │   ├── dependencies.py           # get_current_user, admin_required, employee_required
-│   │   ├── logger.py                 # Structured logging
-│   │   └── security.py              # bcrypt, JWT creation/verification
-│   │
-│   ├── cv/
-│   │   ├── active/                   # Active liveness detectors
-│   │   │   ├── blink_detector.py     # EAR-based blink detection
-│   │   │   ├── challenge_manager.py  # Challenge generation + verification
-│   │   │   ├── challenge_store.py    # Global challenge_manager singleton
-│   │   │   ├── frame_active_verifier.py  # Frame-history-based challenge verifier
-│   │   │   ├── head_turn_detector.py # Normalised nose-displacement turn detection
-│   │   │   ├── nod_detector.py       # Normalised vertical nose-displacement
-│   │   │   ├── smile_detector.py     # Mouth-width/eye-distance ratio
-│   │   │   └── ws_session_store.py   # WsSession state + WsSessionStore registry
-│   │   │
-│   │   ├── engine/
-│   │   │   ├── face_analysis_engine.py  # MediaPipe FaceLandmarker wrapper
-│   │   │   └── face_data.py          # FaceData dataclass
-│   │   │
-│   │   ├── passive/
-│   │   │   ├── silent_face_detector.py  # MiniFASNet multi-scale anti-spoofing
-│   │   │   ├── motion_analyzer.py    # Optical flow motion score
-│   │   │   ├── texture_analyzer.py   # Laplacian variance texture score
-│   │   │   └── passive_pipeline.py   # Passive pipeline wrapper
-│   │   │
-│   │   └── recognition/
-│   │       ├── face_encoder.py       # Face embedding generation
-│   │       ├── matcher.py            # Cosine/Euclidean distance matching
-│   │       └── recognition_pipeline.py
-│   │
-│   ├── models/                       # SQLAlchemy ORM models
-│   │   ├── user.py                   # users table
-│   │   ├── auth_log.py               # auth_logs table
-│   │   ├── face_profile.py           # face_profiles table
-│   │   ├── login_session.py          # login_sessions table
-│   │   └── security_audit.py        # security_audits table
-│   │
-│   ├── pipeline/                     # Authentication pipeline stages
-│   │   ├── authentication_pipeline.py
-│   │   ├── base_stage.py
-│   │   ├── context.py                # PipelineContext dataclass
-│   │   ├── stage.py                  # PipelineStage enum
-│   │   └── stages.py                 # PassiveStage, ActiveStage, RecognitionStage
-│   │
-│   ├── repositories/                 # Data access layer
-│   │   ├── auth_repository.py
-│   │   ├── face_profile_repository.py
-│   │   ├── login_session_repository.py
-│   │   ├── security_audit_repository.py
-│   │   └── user_repository.py
-│   │
-│   ├── services/                     # Business logic layer
-│   │   ├── admin_service.py
-│   │   ├── auth_service.py
-│   │   ├── liveness_service.py
-│   │   ├── user_service.py
-│   │   └── ws_auth_service.py        # Primary WebSocket frame processor
-│   │
-│   ├── templates/                    # Jinja2 HTML templates
-│   │   ├── login.html
-│   │   ├── enroll_face.html
-│   │   ├── webcam_auth.html
-│   │   └── admin_dashboard.html
-│   │
-│   └── main.py                       # FastAPI app + router registration
-│
-├── storage/
-│   ├── database/app.db               # SQLite database file
-│   ├── embeddings/faces/             # Per-user .npy face embedding files
-│   ├── logs/                         # auth.log, app.log
-│   └── models/
-│       ├── anti_spoof_models/        # MiniFASNet .pth weights + RetinaFace .caffemodel
-│       └── mediapipe/                # face_landmarker.task (478-point model)
-│
-├── tests/                            # 15 test modules
-├── requirements.txt
-├── .env
-└── README.md
+├── api/                       # Vercel serverless entry points
+│   └── index.py               # Main entry wrapper for Vercel imports
+├── app/                       # Core application codebase
+│   ├── api/                   # FastAPI endpoint routes
+│   │   ├── routes/            # Module-specific routers
+│   │   │   ├── admin.py       # Admin controls (approvals, lockouts)
+│   │   │   ├── auth.py        # Authentication endpoint helpers
+│   │   │   ├── banking.py     # Statement uploads and RAG chatbot API
+│   │   │   ├── user.py        # Registration, login, profile routes
+│   │   │   ├── ws_auth.py     # WebSocket binary streaming endpoint
+│   │   │   └── ...            # Other auxiliary routers
+│   │   └── dependencies.py    # Common API dependencies (database, current user)
+│   ├── core/                  # System core modules
+│   │   ├── auth.py            # JWT token helpers and user extractors
+│   │   ├── config.py          # Pydantic base settings, handles .env variables
+│   │   ├── database.py        # SQLAlchemy engine and session builders
+│   │   ├── logger.py          # System file logger configurations
+│   │   ├── schema.py          # Database schema migrations and SQLite syncs
+│   │   └── security.py        # Password hashing mechanisms
+│   ├── cv/                    # Computer Vision pipeline components
+│   │   ├── active/            # Gesture challenge logic (blink, smile, turn)
+│   │   │   ├── blink_detector.py
+│   │   │   ├── frame_active_verifier.py
+│   │   │   └── ws_session_store.py
+│   │   ├── engine/            # Base landmarks and cropping scripts
+│   │   │   ├── face_analysis_engine.py  # MediaPipe wrapper
+│   │   │   └── face_data.py   # Dataclass holding frame details
+│   │   ├── passive/           # Anti-spoofing logic
+│   │   │   ├── silent_face_detector.py  # MiniFASNet inference execution
+│   │   │   └── ...
+│   │   └── recognition/       # Face template matching
+│   │       ├── face_encoder.py
+│   │       └── matcher.py
+│   ├── models/                # SQLAlchemy database models
+│   │   ├── application.py     # Pending registration records
+│   │   ├── bank_statement.py  # Parsed statement metadata
+│   │   ├── transaction.py     # Individual transaction lines
+│   │   ├── user.py            # Approved user accounts
+│   │   └── ...
+│   ├── repositories/          # Database query classes
+│   │   ├── bank_repository.py
+│   │   ├── user_repository.py
+│   │   └── ...
+│   ├── services/              # Business logic layers
+│   │   ├── banking_service.py # Direct statement processing pipeline
+│   │   ├── chatbot_service.py # Hybrid context builder and chatbot logic
+│   │   ├── pdf_service.py     # Hybrid PDF text extractor (Native / OCR)
+│   │   ├── ws_auth_service.py # WebSocket frame analysis dispatcher
+│   │   └── ...
+│   ├── static/                # Static assets (scripts, styles, branding)
+│   ├── templates/             # HTML Jinja template pages
+│   └── utils/                 # General utility scripts
+├── storage/                   # Local storage directory (ignored by git)
+│   ├── database/              # SQLite database file
+│   ├── logs/                  # System log files
+│   ├── models/                # Model files (MediaPipe landmarker, MiniFASNet weights)
+│   └── statements/            # User uploaded statement PDFs
+├── tests/                     # Test suite directory
+│   ├── create_admin.py        # Admin account bootstrap utility
+│   ├── test_pipeline.py       # Sequential stage check tests
+│   └── ...
+├── requirements.txt           # Main project dependencies
+├── requirements-ml.txt        # Deep learning packages for local ML support
+└── vercel.json                # Vercel deployment mappings
 ```
 
 ---
 
 ## Technology Stack
 
-### Why Each Technology Was Chosen
-
-| Technology | Version | Role | Why Chosen |
-|------------|---------|------|------------|
-| **Python** | 3.11 | Runtime | Best ecosystem for CV/ML; asyncio for WebSocket |
-| **FastAPI** | 0.100+ | Web Framework | Native async, WebSocket support, automatic OpenAPI docs, Pydantic validation |
-| **WebSocket** | RFC 6455 | Transport | Persistent connection for real-time binary frame streaming at 100ms intervals |
-| **SQLAlchemy** | 2.x | ORM | Clean repository pattern; easy migration to PostgreSQL for production |
-| **SQLite** | 3 | Database | Zero-config for development; SQLAlchemy makes swap to Postgres trivial |
-| **Pydantic v2** | 2.x | Validation | Data validation + environment settings with type safety |
-| **python-jose** | 3.x | JWT | HS256 token creation and verification with JWTError handling |
-| **passlib[bcrypt]** | 1.7+ | Password Hashing | Industry-standard bcrypt with configurable rounds |
-| **MediaPipe** | Latest | Face Landmarks | 478-point face mesh at real-time speed; no GPU required |
-| **PyTorch** | 2.x | Model Inference | Runs MiniFASNet models; CPU inference sufficient for auth use case |
-| **OpenCV** | 4.13 | Image Processing | Frame decoding, resizing, colour space conversion |
-| **Jinja2** | 3.x | Templating | Server-side HTML rendering; no separate frontend framework needed |
-
-### Libraries Used (Complete)
-
-```txt
-fastapi              # Async web framework
-uvicorn[standard]    # ASGI server with WebSocket support
-websockets           # WebSocket protocol implementation
-sqlalchemy           # ORM + query builder
-pydantic             # Data validation
-pydantic-settings    # .env configuration management
-python-jose          # JWT encode/decode
-passlib[bcrypt]      # Password hashing
-python-multipart     # Multipart form data (face image uploads)
-python-dotenv        # .env file loading
-torch                # MiniFASNet model inference
-torchvision          # Image transforms for anti-spoof models
-opencv-python        # Frame decoding + image processing
-mediapipe            # 478-point face landmark detection
-numpy                # Embedding storage + distance computation
-```
+* **Frontend**: HTML5, Vanilla CSS (custom styled UI components), JavaScript (WebSocket client, camera stream handler, canvas renderer).
+* **Backend**: Python 3.11, FastAPI (asynchronous routes, WebSockets), Uvicorn (ASGI server).
+* **Database**: SQLite (local development database), SQLAlchemy (ORM mapper), Python pickle (FAISS metadata persistence).
+* **AI/ML**:
+  * **MediaPipe**: Real-time facial landmark detection (loading `face_landmarker.task` model).
+  * **Silent Face Anti-Spoofing**: PyTorch models (MiniFASNetV1/V2) used to classify presentation attacks.
+  * **Face Recognition**: dlib and Python `face_recognition` library to extract 128-dimensional encodings.
+  * **EasyOCR & pdf2image**: Scanned PDF text extraction.
+  * **Sentence Transformers**: `BAAI/bge-small-en-v1.5` model for text embeddings.
+  * **FAISS**: Similarity index library for semantic text retrieval.
+  * **LLM Engine**: Groq API (running `llama-3.1-8b-instant`).
+* **Authentication**: JWT tokens (signed using HS256), passlib & bcrypt (password hashing).
+* **DevOps & Hosting**: Vercel (serverless routing configurations), Python venv (package isolation).
 
 ---
 
-## AI Models Used
-
-### 1. MediaPipe Face Landmarker
-**File**: `storage/models/mediapipe/face_landmarker.task`
-
-| Property | Value |
-|----------|-------|
-| **Task** | Face mesh detection |
-| **Landmarks** | 478 3D facial keypoints |
-| **Output** | Per-landmark (x, y) in pixel space + face blendshapes |
-| **Speed** | ~5–15ms per frame on CPU |
-| **Used For** | Face detection, crop extraction, nose/eye position for active liveness |
-
-**Key landmarks used:**
-```
-Nose tip:       index 1   → displacement for TURN_LEFT, TURN_RIGHT, NOD
-Left eye:       indices 33, 133, 159, 145 → EAR computation for BLINK
-Right eye:      indices 263, 362, 386, 374 → EAR computation for BLINK
-Mouth corners:  indices 61, 291 → width for SMILE ratio
-```
-
-### 2. Silent Face Anti-Spoofing (MiniFASNet)
-**Files**: `storage/models/anti_spoof_models/silent_face_anti_spoofing/resources/anti_spoof_models/`
-
-| Model | Scale | Architecture | Input | Purpose |
-|-------|-------|-------------|-------|---------|
-| `2.7_80x80_MiniFASNetV2.pth` | 2.7x | MiniFASNetV2 | 80×80 | Multi-scale spoof detection |
-| `4_0_0_80x80_MiniFASNetV1SE.pth` | 4.0x | MiniFASNetV1SE | 80×80 | Complementary scale detection |
-
-**Pipeline:**
-1. Resize input to 480×640 (3:4 portrait ratio required by RetinaFace detector)
-2. RetinaFace (Caffe DNN) detects face bounding box
-3. Both models run on scaled patches; softmax outputs averaged
-4. `label 1 = REAL`, `label 0 = FAKE`
-
-**Why models are pre-loaded**: The original implementation reloaded `.pth` weights on every predict call (~1–2s per frame). Models are now loaded once at startup into `eval()` mode and kept in memory.
-
-### 3. Face Recognition Encoder
-**Location**: `app/cv/recognition/face_encoder.py`
-
-Generates 128-dimensional or 512-dimensional face embeddings using the installed face recognition library. Embeddings stored as `.npy` files per user (supports up to 3 templates per employee: `{id}.npy`, `{id}_1.npy`, `{id}_2.npy`, `{id}_3.npy`).
-
----
-
-## Database Design
-
-```mermaid
-erDiagram
-    USERS {
-        int id PK
-        string employee_id UK
-        string full_name
-        string email UK
-        string password_hash
-        string role
-        bool approved
-        bool active
-        bool face_registered
-        int failed_attempts
-        datetime locked_until
-        datetime created_at
-    }
-
-    FACE_PROFILES {
-        int id PK
-        string employee_id UK
-        string embedding_path
-        datetime registered_at
-    }
-
-    AUTH_LOGS {
-        int id PK
-        string user_id
-        datetime time
-        string result
-        string reason
-    }
-
-    LOGIN_SESSIONS {
-        int id PK
-        string employee_id
-        datetime login_time
-        datetime logout_time
-        string status
-        string ip_address
-    }
-
-    SECURITY_AUDITS {
-        int id PK
-        string employee_id
-        string action
-        string ip_address
-        datetime timestamp
-    }
-
-    USERS ||--o{ AUTH_LOGS : "generates"
-    USERS ||--o{ LOGIN_SESSIONS : "creates"
-    USERS ||--o{ SECURITY_AUDITS : "triggers"
-    USERS ||--o| FACE_PROFILES : "has one"
-```
-
----
-
-## Authentication Flow
-
-```mermaid
-flowchart TD
-    A([User opens /login]) --> B[POST /api/user/login]
-    B --> C{User exists?}
-    C -->|No| ERR1[Error: User not found]
-    C -->|Yes| D{Approved?}
-    D -->|No| ERR2[Error: Not approved]
-    D -->|Yes| E{Active?}
-    E -->|No| ERR3[Error: Disabled]
-    E -->|Yes| F{Account locked?}
-    F -->|Locked| ERR4[Error: Locked 15 min]
-    F -->|OK| G{Password correct?}
-    G -->|Wrong| H[record_failed_login\nincrement counter]
-    H --> I{Attempts >= 5?}
-    I -->|Yes| J[Lock 15 minutes]
-    I -->|No| ERR5[Error: Invalid password\nN attempts remaining]
-    G -->|Correct| K[reset_failed_login]
-    K --> L[create_access_token\nHS256 8h expiry]
-    L --> M[create_session in DB]
-    M --> N[audit_log: LOGIN_SUCCESS]
-    N --> O{Role?}
-    O -->|admin| P[redirect: /admin]
-    O -->|employee\nface registered| Q[redirect: /webcam-auth]
-    O -->|employee\nnot enrolled| R[redirect: /enroll]
-```
-
-### JWT Token Structure
-
-```json
-{
-  "header": { "alg": "HS256", "typ": "JWT" },
-  "payload": {
-    "employee_id": "EMP001",
-    "role": "employee",
-    "exp": 1735689600
-  }
-}
-```
-
----
-
-## Computer Vision Pipeline
-
-### Passive Liveness — Frame Decision Logic
-
-```
-For each JPEG frame received over WebSocket:
-
-  IF frame_count >= 5 AND fake_ratio >= 0.80 → SPOOF DETECTED (early exit)
-  IF frame_count >= 10 AND real_ratio >= 0.70 → LIVENESS PASSED
-  IF frame_count >= 10 AND real_ratio < 0.70  → SPOOF DETECTED (full eval)
-  ELSE                                         → collecting (send progress to browser)
-```
-
-### Active Liveness — Normalised Detection
-
-All spatial thresholds are normalised by **inter-eye distance** (IED) captured at challenge start, making detection resolution-independent:
-
-```python
-# BLINK — Eye Aspect Ratio (resolution-independent)
-EAR = (vertical_eye_distance) / (horizontal_eye_distance)
-is_blink = EAR < 0.20
-
-# TURN LEFT/RIGHT — normalised nose displacement
-shift = start_nose_x - current_nose_x   # positive = moved left
-is_turn = shift / inter_eye_distance > 0.20   # 20% of face width
-
-# NOD — normalised vertical nose displacement
-shift = current_nose_y - start_nose_y   # positive = moved down
-is_nod = shift / inter_eye_distance > 0.20
-
-# SMILE — mouth/eye ratio
-ratio = mouth_width / inter_eye_distance
-is_smile = ratio > 0.50
-```
-
-### Challenge Verification Requirements
-
-| Challenge | Method | Threshold | Frames Required |
-|-----------|--------|-----------|-----------------|
-| **BLINK** | EAR normalised ratio | < 0.20 | 3 frames with closed eyes |
-| **SMILE** | Mouth/eye width ratio | > 0.50 | 8 sustained frames |
-| **TURN_LEFT** | Nose X displacement / IED | > 0.20 | 1 frame |
-| **TURN_RIGHT** | Nose X displacement / IED | > 0.20 | 1 frame |
-| **NOD** | Nose Y displacement / IED | > 0.20 | 1 frame |
-
----
-
-## Security Features
-
-| Feature | Implementation | Standard |
-|---------|---------------|----------|
-| **Password Hashing** | `passlib[bcrypt]` | OWASP ASVS |
-| **Token Authentication** | JWT HS256, 8h expiry | RFC 7519 |
-| **Account Lockout** | 5 attempts → 15 min lock | NIST SP 800-63B |
-| **WebSocket Auth** | JWT query param, validated pre-accept | OWASP WS Security |
-| **RBAC** | `admin_required` / `employee_required` FastAPI dependencies | Principle of Least Privilege |
-| **Anti-Spoofing** | MiniFASNet multi-scale CNN | State-of-the-art passive liveness |
-| **Active Liveness** | 3 random challenges, server-side verification | Challenge-response protocol |
-| **Audit Trail** | Every login/logout logged with IP address | SOC 2 Type II ready |
-| **Session Tracking** | DB-backed session with status (ACTIVE/LOGOUT) | Enterprise compliance |
-| **Input Validation** | Pydantic schemas on all endpoints | OWASP Input Validation |
-
----
-
-## Installation Guide
+## Installation
 
 ### Prerequisites
+* Python 3.11 installed.
+* CMake and Visual Studio C++ build tools (required to compile the `dlib` library).
+* Poppler installed and added to the system PATH (required by `pdf2image` to convert PDF pages to images).
 
-| Requirement | Version |
-|-------------|---------|
-| Python | 3.11+ |
-| pip | 23+ |
-| Webcam | Any USB or built-in |
-| OS | Windows 10+, Ubuntu 20.04+, macOS 12+ |
-
-### Step 1 — Clone the repository
-
+### Step 1: Clone the Repository
 ```bash
-git clone https://github.com/yourusername/face-authentication-system.git
-cd face-authentication-system
+git clone https://github.com/Yadavmahesh01/face-authentication-with-liveness-detection.git
+cd face-authentication-with-liveness-detection
 ```
 
-### Step 2 — Create virtual environment
-
+### Step 2: Create a Virtual Environment
 ```bash
 python -m venv venv
-
-# Windows
 venv\Scripts\activate
-
-# Linux / macOS
-source venv/bin/activate
 ```
 
-### Step 3 — Install dependencies
-
+### Step 3: Install Base Dependencies
 ```bash
 pip install -r requirements.txt
-
-# Install CV dependencies (may require system packages)
-pip install opencv-python mediapipe torch torchvision face_recognition
 ```
 
-### Step 4 — Configure environment
-
+### Step 4: Install Machine Learning Dependencies
+Install additional packages required for local machine learning model execution and OCR processing:
 ```bash
-cp .env.example .env
+pip install -r requirements-ml.txt
 ```
 
-Edit `.env`:
+### Step 5: Download Model Weights
+Before running the project, place the required model weights into the correct directories:
+1. Download `face_landmarker.task` from Google MediaPipe models and place it in:
+   `storage/models/mediapipe/`
+2. Download Silent Face Anti-Spoofing model weights (such as `.pth` checkpoints) and place them in:
+   `storage/models/anti_spoof_models/silent_face_anti_spoofing/resources/anti_spoof_models/`
 
-```env
-APP_NAME=Face Authentication System
-SECRET_KEY=your-very-secure-random-secret-key-256-bits
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=480
-DATABASE_URL=sqlite:///./storage/database/app.db
-```
-
-> **Generate a secure key:**
-> ```bash
-> python -c "import secrets; print(secrets.token_hex(32))"
-> ```
-
-### Step 5 — Download AI models
-
-Place models in the following locations:
-
-```
-storage/models/mediapipe/face_landmarker.task
-storage/models/anti_spoof_models/silent_face_anti_spoofing/resources/anti_spoof_models/
-    2.7_80x80_MiniFASNetV2.pth
-    4_0_0_80x80_MiniFASNetV1SE.pth
-storage/models/anti_spoof_models/silent_face_anti_spoofing/resources/detection_model/
-    deploy.prototxt
-    Widerface-RetinaFace.caffemodel
-```
-
-### Step 6 — Initialise database
-
+### Step 6: Create the Database
+Initialize the database tables and schema:
 ```bash
-python -c "from app.init_db import init; init()"
+python create_db.py
 ```
 
-### Step 7 — Create admin account
-
+### Step 7: Create the Admin Account
+Run the admin bootstrap utility to set up default credentials:
 ```bash
-python tests/create_admin.py
+python -m tests.create_admin
 ```
 
-### Step 8 — Run the server
+---
 
+## Environment Variables
+
+Create a file named `.env` in the root directory:
+
+| Variable Name | Purpose | Example / Default Value |
+|---|---|---|
+| `SECRET_KEY` | Signature key used to encrypt and validate JWT tokens | *Generate a strong random string* |
+| `ALGORITHM` | Algorithm used for JWT token validation | `HS256` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Expiration time limit for active user sessions | `480` (8 hours) |
+| `DATABASE_URL` | SQLAlchemy connection string | `sqlite:///./storage/database/app.db` |
+| `GROQ_API_KEY` | API key used for Llama parsing and chatbot functions | *Your Groq API key* |
+| `GROQ_MODEL` | Llama model used for parsing and conversational prompts | `llama-3.1-8b-instant` |
+| `LOG_PATH` | File path where security events and audits are logged | `storage/logs/auth.log` |
+| `FACES_DIR` | Directory for storing uploaded biometric face images | `storage/faces` |
+| `STATEMENTS_DIR` | Directory where uploaded PDF statements are stored | `storage/statements/original_pdf` |
+| `TEMP_DIR` | Temporary workspace folder used during PDF OCR processing | `storage/temp` |
+| `VECTOR_STORE_DIR` | Directory where FAISS indices are stored | `storage/vectors/faiss` |
+| `EMBEDDINGS_DIR` | Directory containing stored face templates | `storage/embeddings/faces` |
+| `MAX_UPLOAD_MB` | Maximum file size allowed for PDF uploads | `10` |
+
+---
+
+## Running the Project
+
+### Start the Application
+Start the FastAPI server using Uvicorn:
 ```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --reload
 ```
+* **Uvicorn**: Starts the ASGI server, loading the main application. The `--reload` flag automatically reloads the server when files change.
 
-Open your browser at `http://127.0.0.1:8000/login`
+### Run Local Webcam Testing Utility
+Test passive liveness detection locally via your webcam (without running the full web app):
+```bash
+python test_passive_updated.py
+```
+* **Webcam Test Utility**: Opens your camera, isolates your face using the landmarker, and runs the passive anti-spoofing models. It prints live confidence scores and labels ("REAL" or "FAKE") directly onto the video display window. Press `ESC` to exit the test.
 
 ---
 
 ## API Documentation
 
-### Endpoint Reference
-
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| `POST` | `/api/user/login` | None | Employee/admin login |
-| `POST` | `/api/user/logout` | JWT | Close active session |
-| `POST` | `/api/recognition/register` | JWT | Register face embedding |
-| `WS` | `/api/ws-auth/stream` | JWT (query) | Real-time auth stream |
-| `POST` | `/api/admin/create-employee` | Admin JWT | Create employee account |
-| `POST` | `/api/admin/approve-employee` | Admin JWT | Approve pending employee |
-| `POST` | `/api/admin/disable-employee` | Admin JWT | Disable employee access |
-| `POST` | `/api/admin/remove-employee` | Admin JWT | Permanently remove employee |
-| `POST` | `/api/admin/reset-access` | Admin JWT | Reset lockout + failed attempts |
-| `GET` | `/api/admin/all-users` | Admin JWT | List all employees |
-| `GET` | `/api/admin/pending-users` | Admin JWT | List unapproved employees |
-| `GET` | `/api/dashboard/summary` | Admin JWT | Aggregated statistics |
-| `GET` | `/api/dashboard/recent-logins` | Admin JWT | Last 20 sessions |
-| `GET` | `/api/dashboard/recent-failures` | Admin JWT | Last 20 auth failures |
-| `GET` | `/api/dashboard/security-audit` | Admin JWT | Last 100 audit events |
-| `POST` | `/api/liveness/passive` | None | Single-frame passive check |
-| `GET` | `/api/liveness/three-challenges` | None | Generate 3 random challenges |
-
-### Sample Requests & Responses
-
-#### Login
-```http
-POST /api/user/login?employee_id=EMP001&password=secret123
-```
-```json
-{
-  "success": true,
-  "token": "eyJhbGciOiJIUzI1NiJ9...",
-  "session_id": 42,
-  "role": "employee",
-  "face_registered": true,
-  "redirect": "/webcam-auth"
-}
-```
-
-#### WebSocket — Init message
-```json
-// Client → Server (text)
-{ "action": "init", "user_id": "EMP001" }
-
-// Server → Client (text)
-{
-  "stage": "PASSIVE",
-  "session_id": "a3f7c2d1-...",
-  "message": "Session started for EMP001. Checking liveness…",
-  "challenge": null,
-  "completed_challenges": [],
-  "passive_progress": { "frames": 0, "required": 10, "ratio": 0.0 }
-}
-```
-
-#### WebSocket — Passive progress update
-```json
-{
-  "stage": "PASSIVE",
-  "message": "Hold still – verifying liveness…",
-  "passive_progress": {
-    "frames": 7,
-    "required": 10,
-    "real": 6,
-    "fake": 1,
-    "ratio": 0.86,
-    "spoof_ratio": 0.14
+### 1. User Registration
+* **Method**: `POST`
+* **Endpoint**: `/api/user/register`
+* **Purpose**: Submits a user account application with KYC details and a face template.
+* **Request (Form Data)**:
+  * `full_name`: John Doe
+  * `email`: john@company.com
+  * `password`: SecurePassword
+  * `date_of_birth`: 1990-01-01
+  * `phone_number`: +1234567890
+  * `address`: 123 Main St
+  * `government_id`: ID-998877
+  * `initial_deposit`: 50000 *(in cents)*
+  * `face_image`: *Webcam image file upload*
+* **Response**:
+  ```json
+  {
+    "success": true,
+    "message": "Application submitted successfully. Await admin approval."
   }
-}
-```
+  ```
 
-#### WebSocket — Spoof detected
-```json
-{
-  "stage": "FAILED",
-  "message": "Spoof detected! (5/5 frames were fake). Please use a real face.",
-  "success": false
-}
-```
+### 2. User Credentials Login
+* **Method**: `POST`
+* **Endpoint**: `/api/user/login`
+* **Purpose**: Authenticates a user ID and password.
+* **Request**:
+  * `employee_id`: APP-123456
+  * `password`: SecurePassword
+* **Response**:
+  ```json
+  {
+    "success": true,
+    "access_token": "eyJhbGciOi...",
+    "token_type": "bearer",
+    "role": "employee"
+  }
+  ```
 
-#### WebSocket — Active challenge
-```json
-{
-  "stage": "ACTIVE",
-  "message": "Perform: BLINK",
-  "challenge": "BLINK",
-  "time_left": 12.4,
-  "all_challenges": ["BLINK", "NOD", "TURN_LEFT"],
-  "completed_challenges": []
-}
-```
+### 3. Check Dashboard Access
+* **Method**: `GET`
+* **Endpoint**: `/api/user/dashboard-access`
+* **Purpose**: Verifies that a user's account is approved, active, and contains a registered face.
+* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
+* **Response**:
+  ```json
+  {
+    "success": true,
+    "user_id": "APP-123456",
+    "full_name": "John Doe",
+    "role": "employee",
+    "approved": true,
+    "active": true,
+    "face_registered": true,
+    "can_access_dashboard": true,
+    "message": "Dashboard access granted"
+  }
+  ```
 
-#### WebSocket — All stages passed
-```json
-{
-  "stage": "DONE",
-  "message": "Authentication successful! Welcome.",
-  "success": true,
-  "user_id": "EMP001",
-  "completed_challenges": ["BLINK", "NOD", "TURN_LEFT"]
-}
-```
+### 4. PDF Statement Upload
+* **Method**: `POST`
+* **Endpoint**: `/api/bank/upload`
+* **Purpose**: Uploads a bank statement PDF, extracts transactions, and updates the RAG database.
+* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
+* **Request (Multipart Form)**:
+  * `pdf`: *PDF file*
+* **Response**:
+  ```json
+  {
+    "success": true,
+    "pdf_path": "storage/statements/original_pdf/APP-123456/...",
+    "statement": {
+      "bank_name": "Apex Bank",
+      "account_holder": "John Doe",
+      "account_number": "123-456-789",
+      "statement_period": "January 2026",
+      "opening_balance": 12000.50,
+      "closing_balance": 15400.20,
+      "transactions": [
+        {
+          "date": "2026-01-05",
+          "description": "Salary Credit",
+          "debit": 0,
+          "credit": 5000.00,
+          "balance": 17000.50
+        }
+      ]
+    }
+  }
+  ```
 
-#### Dashboard summary
-```http
-GET /api/dashboard/summary
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
-```
-```json
-{
-  "total_users": 24,
-  "approved_users": 20,
-  "active_users": 18,
-  "face_registered": 17,
-  "successful_logins": 342,
-  "failed_logins": 11,
-  "active_sessions": 3
-}
-```
+### 5. Chatbot Query
+* **Method**: `POST`
+* **Endpoint**: `/api/bank/chat`
+* **Purpose**: Asks questions about your uploaded statements using context-grounded AI.
+* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
+* **Request**:
+  ```json
+  {
+    "question": "How much was my closing balance on my Apex Bank statement?"
+  }
+  ```
+* **Response**:
+  ```json
+  {
+    "success": true,
+    "answer": "Your closing balance on the Apex Bank statement for January 2026 was ₹15,400.20.",
+    "sources": [
+      {
+        "statement_id": 4,
+        "chunk_index": 0,
+        "chunk": "Verified structured transaction ledger for Apex Bank (January 2026) loaded from database.",
+        "similarity_score": 1.0
+      }
+    ]
+  }
+  ```
 
 ---
 
-## Performance Optimizations
+## Database Design
 
-| Optimization | Problem Solved | Impact |
-|-------------|---------------|--------|
-| **Model pre-loading** | MiniFASNet reloaded `.pth` on every frame (1–2s/frame) | Reduced to ~50–200ms inference |
-| **`run_in_executor`** | CV work blocked the async event loop | Event loop stays responsive under concurrent connections |
-| **Binary WebSocket** | JSON encoding/decoding overhead per frame | ~3× smaller payload vs base64 encoded frames |
-| **`deque(maxlen=50)`** | Unbounded frame buffer memory growth | O(1) memory, automatic oldest-frame eviction |
-| **`torch.no_grad()`** | Gradient computation wasted during inference | ~20% faster; lower memory |
-| **Normalised thresholds** | Pixel thresholds required per-resolution calibration | Works at any webcam resolution without reconfiguration |
-| **Session state machine** | Stateless per-frame processing needed full re-evaluation | O(1) state check per frame |
-| **Early spoof exit** | Waited for full 10 frames before failing | Rejects spoofs in as few as 5 frames (~500ms) |
+The database uses SQLite via SQLAlchemy. The schema includes the following tables:
+
+### 1. `users`
+Stores approved user accounts.
+* `id` (INTEGER, Primary Key)
+* `employee_id` (VARCHAR, Unique Index)
+* `full_name` (VARCHAR)
+* `email` (VARCHAR, Unique)
+* `password_hash` (VARCHAR)
+* `role` (VARCHAR, default="employee")
+* `approved` (BOOLEAN, default=False)
+* `active` (BOOLEAN, default=False)
+* `face_registered` (BOOLEAN, default=False)
+* `image_path` (VARCHAR, Nullable)
+* `face_embedding` (BLOB/LargeBinary, Nullable) — Holds serialized 128D numpy arrays.
+* `failed_attempts` (INTEGER, default=0)
+* `locked_until` (DATETIME, Nullable)
+* `account_number` (VARCHAR, Unique, Nullable) — Bank account details.
+* `customer_id` (VARCHAR, Unique, Nullable)
+* `account_type` (VARCHAR, default="checking")
+* `date_of_birth` (DATETIME, Nullable) — KYC details.
+* `phone_number` (VARCHAR, Nullable)
+* `address` (VARCHAR, Nullable)
+* `government_id` (VARCHAR, Nullable)
+* `initial_deposit` (INTEGER, default=0)
+* `created_at` (DATETIME)
+
+### 2. `applications`
+Stores pending user registration requests.
+* `id` (INTEGER, Primary Key)
+* `employee_id` (VARCHAR, Unique Index)
+* `full_name` (VARCHAR)
+* `email` (VARCHAR, Unique)
+* `password_hash` (VARCHAR)
+* `initial_deposit` (INTEGER)
+* `date_of_birth` (DATETIME, Nullable)
+* `phone_number` (VARCHAR, Nullable)
+* `address` (VARCHAR, Nullable)
+* `government_id` (VARCHAR, Nullable)
+* `face_embedding` (BLOB/LargeBinary, Nullable) — Captures the face template during sign up.
+* `status` (VARCHAR, default="pending") — `pending`, `approved`, or `rejected`.
+* `created_at` (DATETIME)
+* `approved_at` (DATETIME, Nullable)
+
+### 3. `bank_statements`
+Stores metadata for parsed bank statements.
+* `id` (INTEGER, Primary Key)
+* `user_id` (VARCHAR, Foreign Key to `users.employee_id`)
+* `bank_name` (VARCHAR)
+* `account_holder` (VARCHAR)
+* `account_number` (VARCHAR)
+* `statement_period` (VARCHAR)
+* `opening_balance` (FLOAT)
+* `closing_balance` (FLOAT)
+* `pdf_path` (VARCHAR)
+* `created_at` (DATETIME)
+
+### 4. `transactions`
+Stores individual transaction entries.
+* `id` (INTEGER, Primary Key)
+* `statement_id` (INTEGER, Foreign Key to `bank_statements.id`)
+* `transaction_date` (VARCHAR)
+* `description` (VARCHAR)
+* `debit` (FLOAT)
+* `credit` (FLOAT)
+* `balance` (FLOAT)
+* `category` (VARCHAR, default="Unknown")
+
+### 5. `login_sessions`
+Tracks active sessions and logout events.
+* `id` (INTEGER, Primary Key)
+* `employee_id` (VARCHAR)
+* `login_time` (DATETIME)
+* `logout_time` (DATETIME, Nullable)
+* `status` (VARCHAR) — `ACTIVE` or `CLOSED`.
+* `ip_address` (VARCHAR, Nullable)
+
+### 6. `auth_logs`
+Logs login attempts and authentication outcomes.
+* `id` (INTEGER, Primary Key)
+* `user_id` (VARCHAR)
+* `time` (DATETIME)
+* `result` (VARCHAR) — `SUCCESS` or `FAILED`.
+* `reason` (VARCHAR, Nullable)
+
+### 7. `security_audits`
+Logs key security events.
+* `id` (INTEGER, Primary Key)
+* `employee_id` (VARCHAR)
+* `action` (VARCHAR) — `LOGIN_ATTEMPT`, `LOGOUT`, etc.
+* `ip_address` (VARCHAR)
+* `timestamp` (DATETIME)
 
 ---
 
-## Scalability Considerations
+## AI/ML Pipeline
 
-### Current Architecture
 ```
-Single process → SQLite → local .npy files
+                                  [Raw Webcam Video Stream]
+                                              |
+                                              | (JPEG Binary File)
+                                              v
+                                   [MediaPipe Landmarker]
+                                              |
+                                 +------------+------------+
+                                 |                         |
+                                 | (If Passive Stage)      | (If Active Stage)
+                                 v                         v
+                       [SilentFaceDetector]       [Sliding Frame Buffer]
+                                 |                         |
+                     (Cropped Scales: 2.7x, 4x)            | (EAR, nose shift, mouth width)
+                                 v                         v
+                       [MiniFASNet V1/V2]         [Challenge Verification]
+                                 |                         |
+                   (Requires >=70% real frames)   (Requires 3 correct gestures)
+                                 \                         /
+                                  \                       /
+                                   v                     v
+                                  [Face Encoding Extraction]
+                                              |
+                                              | (dlib 128-dimensional float vector)
+                                              v
+                                      [Face Verification]
+                                              |
+                                              | (Cosine matching threshold < 0.6)
+                                              v
+                                   [Authentication Successful]
 ```
 
-### Production Scaling Path
+### 1. Face Landmark Extraction
+* **Model**: MediaPipe Face Landmarker model (`face_landmarker.task`).
+* **Inference**: MediaPipe tracks facial landmark points in real time. We extract the bounding box coordinates, left eye coordinates (index 33), right eye coordinates (index 263), and nose coordinates (index 1).
+
+### 2. Passive Liveness Verification (Silent Anti-Spoofing)
+* **Image Preprocessing**: Raw image frames are converted to a 3:4 aspect ratio (480x640) to standardise model input.
+* **Scale Extraction**: The system crops two patches around the face using scales of 2.7x and 4.0x, allowing the model to analyze both fine skin textures and larger context features.
+* **MiniFASNet Fusion**: MiniFASNet models process these crops to calculate liveness probabilities. The scores from both models are averaged for a more accurate final prediction.
+
+### 3. Active Liveness Checks (Gesture Detection)
+* **Blink Detection**: Evaluates the Eye Aspect Ratio (EAR). If the EAR drops below the closed-eye threshold for 3 consecutive frames, a blink is recorded.
+* **Smile Detection**: Tracks the ratio of mouth-width to inter-eye distance. A smile is recorded if this ratio exceeds the threshold for 8 frames.
+* **Head Movements (Turns & Nods)**: Tracks nose displacement relative to the initial nose position. A turn or nod is recorded if the nose shifts by more than 20% of the inter-eye distance.
+
+### 4. Biometric Face Recognition
+* **Encoding**: Uses the `face_recognition` library to extract a 128-dimensional embedding from the face crop.
+* **Verification**: Computes the Euclidean distance between the live embedding and the user's registered template. Matches are accepted if the distance is below the 0.6 threshold.
+
+### 5. Document Processing & Banking RAG
+* **Text Extraction**: PyPDF extracts text from uploaded statements. If PyPDF extracts fewer than 300 characters, the file is treated as a scanned document, and EasyOCR runs to extract the text.
+* **Structured Parsing**: The extracted text is sent to Groq's Llama model to format the data into a clean JSON structure, which is then parsed and saved to the database.
+* **Semantic Vector Storage**: For large statements (> 150 transactions), text is split into chunks, embedded using `BAAI/bge-small-en-v1.5`, and indexed in a FAISS database.
+* **Hybrid Prompt Retrieval**:
+  * **Digital Ledger**: For statements with <= 150 transactions, the chatbot queries the database directly to build a transaction table context, avoiding vector search limitations and ensuring mathematically accurate answers.
+  * **Vector Search Fallback**: For larger datasets, the system falls back to a FAISS semantic search, retrieving the top 8 chunks to build the prompt context.
+* **LLM Grounding**: The system sets a low temperature (0.1) on Groq API calls to reduce hallucination and restrict responses to the provided statement context.
+
+---
+
+## Project Flow Diagram
 
 ```mermaid
-graph LR
-    subgraph Current["Development"]
-        A[Single FastAPI\nProcess] --> B[(SQLite)]
-        A --> C[Local .npy\nEmbeddings]
+sequence diagram
+    autonumber
+    actor User as Client Browser
+    participant API as FastAPI Router
+    participant WS as WebSocket Stream
+    participant State as WsSession State
+    participant CV as CV Pipeline (MediaPipe/MiniFAS)
+    participant DB as SQLite Database
+
+    User->>API: Submit KYC Details & Face Photo (/api/user/register)
+    API->>DB: Save application record as "pending"
+    Note over API, DB: Admin reviews application via dashboard and approves it
+    User->>API: Query account status (/api/user/dashboard-access)
+    API-->>User: Returns approved status
+
+    User->>WS: Open WS Stream Connection (/api/liveness/stream?token=JWT)
+    WS->>API: Verify token signature
+    API-->>WS: Token verified
+    WS-->>User: Initial handshake successful (INIT stage)
+
+    loop Every 100ms
+        User->>WS: Send binary JPEG frame
+        WS->>CV: Process frame (Passive Liveness)
+        CV-->>WS: Return probability (real/fake)
+        WS->>State: Record frame history
+        WS-->>User: Send passive liveness progress updates
     end
 
-    subgraph Scale["Production Scale-Out"]
-        D[Load Balancer\nnginx/Traefik] --> E[FastAPI\nInstance 1]
-        D --> F[FastAPI\nInstance 2]
-        D --> G[FastAPI\nInstance N]
-        E & F & G --> H[(PostgreSQL\nPrimary/Replica)]
-        E & F & G --> I[(Redis\nSession Store)]
-        E & F & G --> J[S3 / Object Store\nEmbeddings]
+    Note over WS, State: Passive liveness check complete (>= 10 frames, >= 70% real)
+    WS->>State: Change stage to ACTIVE
+    WS-->>User: Request active gesture challenge (e.g. BLINK)
+
+    loop Frame Evaluation
+        User->>WS: Send binary JPEG frame
+        WS->>State: Add frame landmarker history to sliding buffer
+        WS->>CV: Check gesture requirements
+        CV-->>WS: Return gesture status (pass/fail)
+        alt Gesture complete
+            WS->>State: Move to next challenge
+            WS-->>User: Request next challenge (e.g. SMILE)
+        else Time limit exceeded (15s)
+            WS->>State: Change stage to FAILED
+            WS-->>User: Authentication failed (Close connection)
+        end
     end
+
+    Note over WS, State: All 3 active liveness challenges successfully passed
+    WS->>State: Change stage to RECOGNITION
+    User->>WS: Send final verification frame
+    WS->>DB: Load registered user face embedding
+    WS->>CV: Calculate matching distance
+    CV-->>WS: Match successful (distance < 0.6)
+    WS->>State: Change stage to DONE
+    WS-->>User: Authentication successful (Send redirect URL)
+    User->>User: Redirect to dashboard
 ```
-
-| Component | Dev | Production Swap |
-|-----------|-----|-----------------|
-| Database | SQLite | PostgreSQL (change `DATABASE_URL`) |
-| Session store | In-memory dict | Redis (shared across instances) |
-| Embedding storage | Local `.npy` files | AWS S3 / MinIO |
-| Server | Single uvicorn | Gunicorn + multiple uvicorn workers |
-| WebSocket sessions | Process-local | Redis pub/sub for cross-instance state |
 
 ---
 
-## Logging and Monitoring
+## Security
 
-The system maintains three separate logging channels:
+* **JWT Tokens**: Secure HS256 tokens are issued upon successful authentication. Tokens expire after 8 hours (`ACCESS_TOKEN_EXPIRE_MINUTES = 480`). WebSocket routes validate tokens during connection handshakes before data transfer begins.
+* **Password Hashing**: Conventional password fallbacks are hashed using bcrypt with salt to prevent dictionary attacks.
+* **Brute-Force Protection**: 5 failed login attempts lock the account for 15 minutes (`locked_until`). Lockouts apply to password authentication and are logged for admin review.
+* **Admin Guard Middleware**: Sensitive operations (approving accounts, resetting lockouts, retrieving audit logs) are protected by dependency injection (`admin_required`), verifying roles before returning data.
+* **Input Validation**: Uploaded PDF statements are limited to 10MB (`MAX_UPLOAD_MB`). File MIME types are validated, and incomplete frames are dropped.
 
-| Log | Location | Contains |
-|-----|----------|---------|
-| **Application log** | `storage/logs/app.log` | All server-side events, errors |
-| **Auth log** | `storage/logs/auth.log` | `timestamp | employee_id | SUCCESS/FAILED` |
-| **Security audit** | `security_audits` DB table | LOGIN_SUCCESS, LOGIN_FAILED, LOGOUT with IP |
+---
 
-Sample auth log entry:
-```
-2024-01-15 14:32:11.204 | EMP001 | SUCCESS
-2024-01-15 14:33:45.891 | EMP002 | FAILED
-```
+## Logging
+
+* **Strategy**: Standardised file logging writes system actions, warnings, and errors to `storage/logs/auth.log` (resolved as an absolute path from the project root).
+* **Format**:
+  `%(asctime)s - %(name)s - %(levelname)s - %(message)s`
+* **Coverage**: Tracks key events, including user registrations, admin approvals, liveness check failures, database migrations, and token generation errors.
 
 ---
 
 ## Error Handling
 
-| Scenario | Response | Code |
-|----------|----------|------|
-| Invalid JWT | WS close(4001) / HTTP 401 | Automatic via `get_current_user` dependency |
-| Non-admin accessing admin route | HTTP 403 | `admin_required` dependency |
-| No face detected in frame | `{"message": "No face detected"}` | Continues collecting, no fail |
-| Spoof detected (early) | `{"stage": "FAILED", ...}` | Session ends immediately |
-| Challenge timeout | `{"stage": "FAILED", "message": "...timed out"}` | After 15s per challenge |
-| User not found | `{"success": false, "message": "User not found"}` | Login endpoint |
-| Account locked | `{"success": false, "message": "Account locked"}` | Login endpoint |
-| Model inference error | Logs error, returns `is_real: False` | Graceful degradation |
-| WebSocket disconnect | Session cleaned up, store.remove() called | `finally` block |
+* **Framework Exception Mapping**: Custom exceptions map standard error cases (e.g., duplicate entries, missing files) to FastAPI HTTP exceptions.
+* **WebSocket Error Handling**: WebSocket disconnection errors (`WebSocketDisconnect`) are captured, cleaning up sliding frame buffers and session resources automatically.
+* **MediaPipe Fallbacks**: If no face is detected in a frame, the CV pipeline skips analysis, logging "No face detected" and prompting the user to look at the camera rather than crashing.
+* **Vercel Mock Environment**: Bypasses heavy deep learning models and binary libraries on Vercel by running mock classes, preventing runtime failures in serverless environments.
+* **OCR Fallbacks**: If PyPDF fails to extract text from a scanned PDF document, the system catches the error and runs EasyOCR on parsed page images to extract text.
 
 ---
 
-## Future Enhancements
+## Testing
 
-### Near-Term (v2.0)
-- [ ] **PostgreSQL support** — swap SQLite for production-grade database
-- [ ] **Redis session store** — enable horizontal scaling across multiple server instances
-- [ ] **Employee self-registration** — public endpoint to submit account request pending admin approval
-- [ ] **Multi-face enrollment** — capture 3–5 face angles during enrollment for better recognition accuracy
-- [ ] **Docker Compose** — one-command deployment with all dependencies
+The codebase includes a comprehensive test suite of 26 files located in the `tests` directory.
 
-### Medium-Term (v3.0)
-- [ ] **3D liveness detection** — depth-based anti-spoofing using structured light or Time-of-Flight
-- [ ] **Infrared camera support** — better performance in low-light environments
-- [ ] **HTTPS/WSS enforcement** — TLS termination at reverse proxy layer
-- [ ] **Audit dashboard PDF export** — compliance reports for enterprise clients
-- [ ] **Active Directory / LDAP integration** — enterprise directory sync
-
-### Long-Term (v4.0)
-- [ ] **Federated learning** — improve models without sharing raw biometric data
-- [ ] **Face de-duplication** — detect duplicate face registrations across different employee IDs
-- [ ] **Continuous authentication** — verify identity during an active session, not just at login
-- [ ] **Mobile SDK** — native iOS/Android app using the same backend API
-- [ ] **Hardware security key fallback** — FIDO2/WebAuthn as a secondary factor
-
----
-
-## Production Deployment Guide
-
-### Option A — Direct (uvicorn + nginx)
-
+### Run tests
+Run the integration test suite to verify pipeline stage changes and user interactions:
 ```bash
-# Install nginx
-sudo apt install nginx
-
-# Configure nginx reverse proxy
-# /etc/nginx/sites-available/face-auth
-server {
-    listen 80;
-    server_name your-domain.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";  # Required for WebSocket
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-}
-
-# Run with multiple workers
-gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker \
-    --bind 0.0.0.0:8000 \
-    --timeout 120 \
-    --access-logfile storage/logs/access.log
+python -m unittest tests/test_pipeline.py
+python -m unittest tests/test_full_auth.py
 ```
 
-### Option B — Docker (recommended)
+### Key Test Files Description
+* `test_pipeline.py`: Validates sequence transitions between passive liveness, active challenges, and identity matching.
+* `test_full_auth.py`: Runs end-to-end integration tests on login, registration, and session logging routes.
+* `test_face_engine.py`: Verifies MediaPipe face landmarker initialization and landmark extraction.
+* `test_chatbot.py`: Tests structured RAG chatbot retrieval, statement parsing, and response generation.
+* `create_admin.py`: Bootstraps the database with a default administrator user.
 
-```dockerfile
-# Dockerfile
-FROM python:3.11-slim
+---
 
-WORKDIR /app
+## Performance
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-RUN pip install opencv-python-headless mediapipe torch torchvision face_recognition
+* **Lazy Loading Pattern**: Machine learning models and services (MediaPipe, PyTorch MiniFASNet weights, dlib matches, EasyOCR readers) are loaded only when requested. This saves memory and speeds up server startup times.
+* **Multiprocess Offloading**: Uses `asyncio.get_event_loop().run_in_executor()` to run CPU-bound computer vision tasks in a separate thread pool, keeping the main event loop responsive.
+* **Hybrid Prompt Routing**: Avoids vector database search latencies for small bank statements (<= 150 transactions) by querying the SQLite database directly, returning faster, mathematically accurate responses.
+* **Optimized FAISS Indices**: Uses index-flat IP metric indices for fast cosine searches on text chunks.
 
-COPY . .
+---
 
-EXPOSE 8000
+## Deployment
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-```yaml
-# docker-compose.yml
-version: '3.9'
-
-services:
-  app:
-    build: .
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./storage:/app/storage
-      - ./.env:/app/.env
-    environment:
-      - DATABASE_URL=sqlite:///./storage/database/app.db
-    restart: unless-stopped
-
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf
-    depends_on:
-      - app
-```
-
+### Local Development Deployment
+The system runs locally using Uvicorn on port 8000:
 ```bash
-docker-compose up -d
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
----
-
-## Challenges Faced
-
-| Challenge | Problem | Solution |
-|-----------|---------|----------|
-| **Browser single-frame limitation** | Browser sent only one frame; active liveness requires multiple frames over time | Redesigned to WebSocket with 100ms binary frame streaming; server maintains rolling `deque(50)` buffer |
-| **Model load time per frame** | MiniFASNet loaded `.pth` weights on every `predict()` call (1–2s/frame) | Pre-loaded all models once at `SilentFaceDetector.__init__()` into `eval()` mode |
-| **Pixel-space thresholds** | Blink (EAR < 5px) and turn (> 70px) thresholds only worked at one webcam resolution | Replaced all pixel thresholds with normalised ratios (EAR, nose-shift/IED) |
-| **Frontend faking challenges** | Frontend `challengePassed()` auto-passed all challenges after countdown | Removed all client-side pass logic; frontend is a pure display layer; only server decides pass/fail |
-| **Silent Face on face crop** | `predict()` received a pre-cropped face; RetinaFace inside needs full frame for bbox detection | Changed service to pass full decoded frame to passive detector |
-| **Passive liveness infinite loop** | No spoof rejection path; phone image caused infinite "Hold still" loop | Added `passive_spoof_detected()` with early-exit (5 frames, 80% fake) and full-eval path |
-| **JWT key mismatch** | Login stored token as `"jwt"` but webcam page read `"token"` → WS rejected 4001 | Frontend now tries `"jwt"`, `"token"`, `"access_token"` in order |
-| **Async event loop blocking** | Synchronous CV processing blocked other WebSocket connections | Moved `service.process_frame()` into `asyncio.get_event_loop().run_in_executor()` |
-| **Password verification bug** | `verify_password()` was inside `locked_until` if-block; password only checked when account locked | Moved password check to top-level; always executed after lockout guard |
+### Serverless Vercel Deployment
+The directory includes a `vercel.json` routing configuration mapping all incoming routes to `api/index.py`.
+1. The backend automatically detects the `VERCEL` environment variable.
+2. The database path is updated to use the temporary folder: `sqlite:////tmp/storage/database/app.db`.
+3. Heavy machine learning imports are bypassed, loading mock services for embeddings, anti-spoofing, and OCR.
 
 ---
 
-## Learning Outcomes
+## Future Improvements
 
-This project required integrating knowledge from multiple engineering domains simultaneously:
-
-**Computer Vision**
-- Real-time MediaPipe face landmark extraction at 478-point precision
-- Silent Face Anti-Spoofing with multi-scale CNN fusion
-- Normalised biometric feature extraction (EAR, displacement ratios)
-- Frame buffer accumulation for temporal gesture detection
-
-**Backend Engineering**
-- WebSocket binary streaming architecture in FastAPI
-- Async/sync boundary management (`run_in_executor` for CPU-bound work)
-- State machine design for multi-stage authentication sessions
-- Repository pattern with SQLAlchemy for clean data access
-
-**Security Engineering**
-- JWT authentication in WebSocket context (query-param pattern)
-- Role-based access control with FastAPI dependency injection
-- bcrypt password hashing with account lockout policies
-- Session management with audit trail
-
-**System Design**
-- Stateless service design with externalized state (WsSession)
-- Pipeline pattern for composable CV stages
-- Early-exit optimizations in multi-stage verification
+* **Production Database Migration**: Support for external databases like PostgreSQL or MySQL in production environments.
+* **Additional Active Challenges**: Expand the gesture list to include actions like head tilting or distance tracking.
+* **Optimized Local Embedding Models**: Integrate lightweight CPU embedding engines (like ONNX runtime) to remove mock embeddings on Vercel.
+* **Enhanced Analytics**: Add visualization graphs to the admin panel tracking auth success rates and system load times.
 
 ---
 
-## Resume Highlights
+## Contributing
 
-> Copy-paste ready for your CV/LinkedIn
-
-- Designed and implemented a **production-grade biometric authentication system** using **FastAPI**, **WebSocket**, and a **3-stage computer vision pipeline** (passive liveness → active challenges → face recognition)
-- Built **real-time anti-spoofing** using **MiniFASNet** (Silent Face Anti-Spoofing) with multi-scale model fusion, achieving spoof detection in under 500ms via an early-exit algorithm
-- Engineered a **WebSocket binary frame streaming** architecture sending 10 fps from browser to server for continuous biometric verification — eliminating the single-frame limitation of REST-based face auth
-- Implemented **resolution-independent active liveness** using normalised Eye Aspect Ratio (EAR) and inter-eye distance ratios, verified against a rolling 50-frame deque buffer
-- Designed a **5-table SQLAlchemy ORM** schema with repository pattern, JWT HS256 authentication, bcrypt password hashing, and role-based access control
-- Resolved **model inference bottleneck** by pre-loading PyTorch models at startup, reducing per-frame latency from 1–2s to ~50–200ms
-- Built an **admin control panel** with real-time dashboard analytics, employee lifecycle management (create/approve/disable/remove/reset), and full security audit trail
-
-**Technologies**: Python 3.11, FastAPI, WebSocket, MediaPipe, PyTorch, OpenCV, MiniFASNet, SQLAlchemy, SQLite, JWT, bcrypt, Jinja2
-
----
-
-## Testing Strategy
-
-The `tests/` directory contains 15 dedicated test modules:
-
-| Test File | Scope |
-|-----------|-------|
-| `test_face_engine.py` | MediaPipe landmark detection |
-| `test_anti_spoof.py` | Silent Face model inference |
-| `test_passive.py` | Passive pipeline integration |
-| `test_liveness.py` | Full liveness service |
-| `test_recognition.py` | Face embedding + matching |
-| `test_auth.py` | Auth service pipeline |
-| `test_pipeline.py` | Full authentication pipeline |
-| `test_webcam_auth.py` | Webcam controller |
-| `test_full_auth.py` | End-to-end auth flow |
-| `test_detector_file.py` | Individual detector units |
-| `check_users.py` | Database user verification |
-| `check_faces.py` | Embedding file verification |
-| `check_db.py` | Schema validation |
-| `create_admin.py` | Admin account seeder |
-| `test_landmarker_load.py` | Model file loading |
-
-Run all tests:
-```bash
-python -m pytest tests/ -v
-```
-
----
-
-## Project Roadmap
-
-```mermaid
-gantt
-    title Face Authentication System Roadmap
-    dateFormat  YYYY-MM
-    section v1.0 Complete
-    WebSocket architecture         :done, 2024-01, 2024-02
-    Passive liveness (MiniFASNet)  :done, 2024-02, 2024-03
-    Active liveness (5 challenges) :done, 2024-03, 2024-04
-    Admin dashboard                :done, 2024-04, 2024-05
-    JWT + RBAC security            :done, 2024-04, 2024-05
-
-    section v2.0 In Progress
-    PostgreSQL migration           :active, 2024-06, 2024-07
-    Docker Compose deployment      :active, 2024-06, 2024-07
-    Employee self-registration     :2024-07, 2024-08
-    Multi-angle face enrollment    :2024-07, 2024-08
-
-    section v3.0 Planned
-    Redis session store            :2024-09, 2024-10
-    3D liveness detection          :2024-10, 2024-12
-    HTTPS/WSS enforcement          :2024-09, 2024-10
-    Mobile SDK                     :2025-01, 2025-04
-```
-
----
-
-## Contributing Guide
-
-Contributions are welcome. Please follow the process below.
-
-```bash
-# 1. Fork the repository
-# 2. Create a feature branch
-git checkout -b feature/your-feature-name
-
-# 3. Make your changes
-# 4. Run tests
-python -m pytest tests/ -v
-
-# 5. Commit with conventional commits
-git commit -m "feat: add Redis session store for horizontal scaling"
-
-# 6. Push and open a Pull Request
-git push origin feature/your-feature-name
-```
-
-### Code Standards
-
-- Follow PEP 8 with 100-char line limit
-- All new CV detectors must have a corresponding unit test
-- New API endpoints must have `admin_required` or `employee_required` dependency
-- Docstrings required on all public methods
+1. Fork the project repository.
+2. Create a feature branch: `git checkout -b feature/AmazingFeature`.
+3. Commit your changes: `git commit -m 'Add some AmazingFeature'`.
+4. Push the branch to GitHub: `git push origin feature/AmazingFeature`.
+5. Open a Pull Request for review.
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full text.
-
----
-
-## Author Information
-
-**Mahesh Yadav**
-
-| | |
-|-|-|
-| **Role** | Full Stack Engineer · AI/CV Developer |
-| **Specialisation** | Computer Vision, Biometric Systems, FastAPI, Real-Time Systems |
-| **GitHub** | [@maheshyadav](https://github.com/maheshyadav) |
-| **LinkedIn** | [linkedin.com/in/maheshyadav](https://linkedin.com/in/maheshyadav) |
-| **Email** | mahesh@example.com |
+Distributed under the MIT License. See `LICENSE` for more information.
 
 ---
 
 ## Acknowledgements
 
-| Resource | Contribution |
-|----------|-------------|
-| [Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) | MiniFASNet architecture and pre-trained weights by Minivision AI |
-| [MediaPipe](https://mediapipe.dev) | 478-point face landmark model by Google |
-| [FastAPI](https://fastapi.tiangolo.com) | High-performance async Python web framework by Sebastián Ramírez |
-| [face_recognition](https://github.com/ageitgey/face_recognition) | Face embedding library by Adam Geitgey |
-| [SQLAlchemy](https://sqlalchemy.org) | Python SQL toolkit and ORM |
-| [PyTorch](https://pytorch.org) | Deep learning framework for model inference |
-
----
-
-<div align="center">
-
-**Built with precision. Secured by design. Ready for production.**
-
-If this project helped you, please give it a ⭐ on GitHub.
-
-</div>
+* [Silent-Face-Anti-Spoofing](https://github.com/Minivision/Silent-Face-Anti-Spoofing) — Core model design and anti-spoofing logic.
+* [MediaPipe](https://github.com/google/mediapipe) — Fast real-time face landmark tracking.
+* [face_recognition](https://github.com/ageitgey/face_recognition) — Lightweight python biometric encoding libraries.
+* [Groq Cloud Platforms](https://groq.com) — Fast Llama LLM endpoint execution.
+* [FAISS](https://github.com/facebookresearch/faiss) — Similarity search library.
