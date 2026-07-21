@@ -87,70 +87,8 @@ We resolve these issues with a server-side biometric pipeline and a hybrid datab
 
 ## Project Architecture
 
-```
-                                      +---------------------------------------------+
-                                      |                Web Browser                  |
-                                      |  (Webcam frame capture & Canvas rendering)  |
-                                      +-------+-----------------------------^-------+
-                                              |                             |
-                                      JPEG frames (100ms)               State updates
-                                              |                             |
-                                      +-------v-----------------------------+-------+
-                                      |             FastAPI Server                  |
-                                      |          (WS Stream Endpoint)               |
-                                      +-------+-----------------------------^-------+
-                                              |                             |
-                                       Extract Frames                  Return JWT Token
-                                              |                             |
-                                      +-------v-----------------------------+-------+
-                                      |         Active Session Manager              |
-                                      |           (WsSession Manager)               |
-                                      +-------+-----------------------------^-------+
-                                              |                             |
-                                              |       [Phase 1]             |
-                                              +----> Passive Liveness       |
-                                              |      (MiniFASNet V1/V2)     |
-                                              |                             |
-                                              |       [Phase 2]             |
-                                              +----> Active Challenges      |
-                                              |      (Blink, Nod, Smile)    |
-                                              |                             |
-                                              |       [Phase 3]             |
-                                              +----> Face Verification      |
-                                                     (dlib 128D Cosine)     |
-                                                                            |
-                                                                  If authenticated successfully
-                                                                            |
-                                                                    +-------v-------+
-                                                                    | Banking Portal|
-                                                                    +-------+-------+
-                                                                            |
-                              +--------------------+------------------------+-----------------------+
-                              |                    |                                                |
-                      PDF Statement Upload   RAG Chatbot Queries                              Admin Controls
-                              |                    |                                                |
-                      +-------v-------+    +-------v--------------------+                   +-------v-------+
-                      | PyPDF/EasyOCR |    | Hybrid Routing             |                   | Admin Services|
-                      +-------+-------+    | (Ledger Context Generator) |                   +-------+-------+
-                              |            +-------+------------+-------+                           |
-                      +-------v-------+            |            |                                   |
-                      | Groq Parser   |      If <= 150 txs   If > 150 txs                    +------v-------+
-                      +-------+-------+            |            |                            | CRUD, Reset  |
-                              |            +-------v-------+  +-v-------------+              | Lockouts     |
-                      +-------v-------+    | SQL DB Query  |  | FAISS Index   |              +------+-------+
-                      | Database Save |    +-------+-------+  +-------+-------+                     |
-                      +---------------+            |                  |                             |
-                                                   +--------+---------+                             |
-                                                            |                                       |
-                                                    +-------v-------+                               |
-                                                    | Groq Llama QA |                               |
-                                                    +-------+-------+                               |
-                                                            |                                       |
-                                                    +-------v---------------------------------------v-------+
-                                                    |                     SQLite Database                   |
-                                                    |     (Users, App Records, Logs, Statements, TXs)      |
-                                                    +-------------------------------------------------------+
-```
+<img width="390" height="211" alt="image" src="https://github.com/user-attachments/assets/8dffe455-8d66-44de-a6f6-08e9a3cbd71c" />
+
 
 1. **Frontend**: The browser requests permissions to the user webcam. It captures frames every 100ms and draws them onto a canvas. The canvas is converted to binary JPEG bytes and streamed over a secure WebSocket connection `/api/ws-auth/stream?token=<JWT>`.
 2. **API Layer**: FastAPI routes incoming WebSocket traffic to `ws_auth.py`. If the JWT token inside the query parameters is invalid or expired, the connection is instantly rejected with code 4001. 
@@ -620,38 +558,8 @@ Logs key security events.
 ---
 
 ## AI/ML Pipeline
+<img width="301" height="214" alt="image" src="https://github.com/user-attachments/assets/37a7486c-7430-4265-aa60-fd420dd3acea" />
 
-```
-                                  [Raw Webcam Video Stream]
-                                              |
-                                              | (JPEG Binary File)
-                                              v
-                                   [MediaPipe Landmarker]
-                                              |
-                                 +------------+------------+
-                                 |                         |
-                                 | (If Passive Stage)      | (If Active Stage)
-                                 v                         v
-                       [SilentFaceDetector]       [Sliding Frame Buffer]
-                                 |                         |
-                     (Cropped Scales: 2.7x, 4x)            | (EAR, nose shift, mouth width)
-                                 v                         v
-                       [MiniFASNet V1/V2]         [Challenge Verification]
-                                 |                         |
-                   (Requires >=70% real frames)   (Requires 3 correct gestures)
-                                 \                         /
-                                  \                       /
-                                   v                     v
-                                  [Face Encoding Extraction]
-                                              |
-                                              | (dlib 128-dimensional float vector)
-                                              v
-                                      [Face Verification]
-                                              |
-                                              | (Cosine matching threshold < 0.6)
-                                              v
-                                   [Authentication Successful]
-```
 
 ### 1. Face Landmark Extraction
 * **Model**: MediaPipe Face Landmarker model (`face_landmarker.task`).
@@ -684,65 +592,8 @@ Logs key security events.
 
 ## Project Flow Diagram
 
-```mermaid
-sequence diagram
-    autonumber
-    actor User as Client Browser
-    participant API as FastAPI Router
-    participant WS as WebSocket Stream
-    participant State as WsSession State
-    participant CV as CV Pipeline (MediaPipe/MiniFAS)
-    participant DB as SQLite Database
 
-    User->>API: Submit KYC Details & Face Photo (/api/user/register)
-    API->>DB: Save application record as "pending"
-    Note over API, DB: Admin reviews application via dashboard and approves it
-    User->>API: Query account status (/api/user/dashboard-access)
-    API-->>User: Returns approved status
-
-    User->>WS: Open WS Stream Connection (/api/liveness/stream?token=JWT)
-    WS->>API: Verify token signature
-    API-->>WS: Token verified
-    WS-->>User: Initial handshake successful (INIT stage)
-
-    loop Every 100ms
-        User->>WS: Send binary JPEG frame
-        WS->>CV: Process frame (Passive Liveness)
-        CV-->>WS: Return probability (real/fake)
-        WS->>State: Record frame history
-        WS-->>User: Send passive liveness progress updates
-    end
-
-    Note over WS, State: Passive liveness check complete (>= 10 frames, >= 70% real)
-    WS->>State: Change stage to ACTIVE
-    WS-->>User: Request active gesture challenge (e.g. BLINK)
-
-    loop Frame Evaluation
-        User->>WS: Send binary JPEG frame
-        WS->>State: Add frame landmarker history to sliding buffer
-        WS->>CV: Check gesture requirements
-        CV-->>WS: Return gesture status (pass/fail)
-        alt Gesture complete
-            WS->>State: Move to next challenge
-            WS-->>User: Request next challenge (e.g. SMILE)
-        else Time limit exceeded (15s)
-            WS->>State: Change stage to FAILED
-            WS-->>User: Authentication failed (Close connection)
-        end
-    end
-
-    Note over WS, State: All 3 active liveness challenges successfully passed
-    WS->>State: Change stage to RECOGNITION
-    User->>WS: Send final verification frame
-    WS->>DB: Load registered user face embedding
-    WS->>CV: Calculate matching distance
-    CV-->>WS: Match successful (distance < 0.6)
-    WS->>State: Change stage to DONE
-    WS-->>User: Authentication successful (Send redirect URL)
-    User->>User: Redirect to dashboard
-```
-
----
+<img width="454" height="303" alt="image" src="https://github.com/user-attachments/assets/ac0a9979-bb6c-4045-8de6-ccb36aec676c" />
 
 ## Security
 
